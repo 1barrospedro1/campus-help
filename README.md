@@ -43,6 +43,36 @@ Uma aplicação web onde os estudantes **pedem** e **oferecem** ajuda por curso,
 | Deployment | Vercel (frontend), Render (API), MongoDB Atlas | |
 | Documentação | README + Swagger/OpenAPI | |
 
+## Como correr localmente
+
+Requisitos: Node.js 22 ou superior.
+
+```bash
+npm install                          # instala o cliente e o servidor (npm workspaces)
+cp server/.env.example server/.env   # e preencher as variáveis
+npm run dev                          # arranca a API (porta 3000) e o frontend (porta 5173)
+```
+
+Abre http://localhost:5173. Em desenvolvimento, o Vite reencaminha `/api` para a API.
+
+| Script (na raiz) | O que faz |
+| --- | --- |
+| `npm run dev` | API e frontend em modo de desenvolvimento |
+| `npm run build` | Compila o cliente e o servidor |
+| `npm run typecheck` | Verifica os tipos em todo o código |
+| `npm run lint` | Lint (configuração definida no #3) |
+| `npm run test` | Testes (a partir do #31) |
+| `npm start` | Arranca a API compilada |
+
+## Estrutura
+
+```
+campus-help/
+├── client/   frontend React + TypeScript (Vite)
+├── server/   API Node.js + Express + TypeScript
+└── docs/     documentação do projeto
+```
+
 ## Organização do trabalho
 
 - O trabalho está planeado nos **issues** e no **GitHub Project** do repositório, agrupado por milestones (M1 a M4).
