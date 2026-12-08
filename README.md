@@ -34,14 +34,14 @@ Uma aplicação web onde os estudantes **pedem** e **oferecem** ajuda por curso,
 
 ## Tecnologias (proposta inicial)
 
-| Camada | Escolha | Porquê |
-| --- | --- | --- |
-| Frontend | React + TypeScript | Web app pensada para telemóvel e desktop |
-| Backend | Node.js + Express + Socket.IO | API REST e chat/alertas em tempo real |
-| Base de dados | MongoDB Atlas + Mongoose | Um pedido guarda ofertas e avaliação num só documento; índice de texto para o arquivo |
-| Autenticação | JWT + bcrypt | Só emails `@ipvc.pt`, confirmados por email |
-| Deployment | Vercel (frontend), Render (API), MongoDB Atlas | |
-| Documentação | README + Swagger/OpenAPI | |
+| Camada        | Escolha                                        | Porquê                                                                                |
+| ------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Frontend      | React + TypeScript                             | Web app pensada para telemóvel e desktop                                              |
+| Backend       | Node.js + Express + Socket.IO                  | API REST e chat/alertas em tempo real                                                 |
+| Base de dados | MongoDB Atlas + Mongoose                       | Um pedido guarda ofertas e avaliação num só documento; índice de texto para o arquivo |
+| Autenticação  | JWT + bcrypt                                   | Só emails `@ipvc.pt`, confirmados por email                                           |
+| Deployment    | Vercel (frontend), Render (API), MongoDB Atlas |                                                                                       |
+| Documentação  | README + Swagger/OpenAPI                       |                                                                                       |
 
 ## Como correr localmente
 
@@ -55,14 +55,15 @@ npm run dev                          # arranca a API (porta 3000) e o frontend (
 
 Abre http://localhost:5173. Em desenvolvimento, o Vite reencaminha `/api` para a API.
 
-| Script (na raiz) | O que faz |
-| --- | --- |
-| `npm run dev` | API e frontend em modo de desenvolvimento |
-| `npm run build` | Compila o cliente e o servidor |
-| `npm run typecheck` | Verifica os tipos em todo o código |
-| `npm run lint` | Lint (configuração definida no #3) |
-| `npm run test` | Testes (a partir do #31) |
-| `npm start` | Arranca a API compilada |
+| Script (na raiz)    | O que faz                                 |
+| ------------------- | ----------------------------------------- |
+| `npm run dev`       | API e frontend em modo de desenvolvimento |
+| `npm run build`     | Compila o cliente e o servidor            |
+| `npm run typecheck` | Verifica os tipos em todo o código        |
+| `npm run lint`      | ESLint em todo o código                   |
+| `npm run format`    | Formata o código com o Prettier           |
+| `npm run test`      | Testes (a partir do #31)                  |
+| `npm start`         | Arranca a API compilada                   |
 
 ## Estrutura
 
@@ -81,9 +82,9 @@ campus-help/
 
 ## Fases do projeto
 
-| Fase | Foco | Estado |
-| --- | --- | --- |
-| 1 | Pitch inicial | Concluída (9 nov 2026) |
-| 2 | Desenvolvimento incremental | Em curso |
-| 3 | Protótipo funcional e avaliação por pares | |
-| 4 | Teste com utilizadores e pitch final | |
+| Fase | Foco                                      | Estado                 |
+| ---- | ----------------------------------------- | ---------------------- |
+| 1    | Pitch inicial                             | Concluída (9 nov 2026) |
+| 2    | Desenvolvimento incremental               | Em curso               |
+| 3    | Protótipo funcional e avaliação por pares |                        |
+| 4    | Teste com utilizadores e pitch final      |                        |
