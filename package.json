@@ -2,6 +2,7 @@
   "name": "campus-help",
   "private": true,
   "description": "Campus Help - rede de entreajuda académica do IPVC (SIR 2026/27)",
+  "type": "module",
   "workspaces": [
     "client",
     "server"
@@ -9,7 +10,9 @@
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "start": "npm run start -w server"
@@ -18,6 +21,14 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.75.0"
   }
 }
