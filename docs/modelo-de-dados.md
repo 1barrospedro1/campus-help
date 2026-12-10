@@ -43,7 +43,7 @@ erDiagram
         string email "único, @ipvc.pt"
         string passwordHash "bcrypt"
         ObjectId course
-        int year "1 a 5"
+        int year "1 a 3"
         ObjectId[] skills "UCs"
         bool emailVerified
         date createdAt
@@ -64,7 +64,6 @@ erDiagram
     TOPIC {
         ObjectId _id
         string name
-        string status "approved | suggested"
         ObjectId suggestedBy
     }
     HELP_REQUEST {
@@ -127,8 +126,8 @@ só precisa de `createdAt`.
 | `name`              | string     | obrigatório, 2 a 80 caracteres                                         |
 | `email`             | string     | obrigatório, único, minúsculas, termina em `@ipvc.pt`                  |
 | `passwordHash`      | string     | obrigatório, hash bcrypt; nunca sai da API (`select: false`)           |
-| `course`            | ObjectId   | ref `courses`; opcional até o utilizador completar o perfil            |
-| `year`              | number     | 1 a 5                                                                  |
+| `course`            | ObjectId   | obrigatório no registo (#9, #19), ref `courses`                        |
+| `year`              | number     | obrigatório no registo, 1 a 3 (o MVP cobre só licenciaturas)           |
 | `skills`            | ObjectId[] | ref `ucs`; UCs em que pode ajudar; no máximo 30, sem repetidos         |
 | `emailVerified`     | boolean    | `false` até confirmar o email (#10)                                    |
 | `verificationToken` | object     | `{ hash, expiresAt }`; só existe até confirmar (#10), `select: false`  |
@@ -162,14 +161,14 @@ mantidos com `$inc`.
 
 **Topic** (subdocumento com `_id` próprio):
 
-| Campo         | Tipo     | Regras                                                          |
-| ------------- | -------- | --------------------------------------------------------------- |
-| `name`        | string   | obrigatório; único dentro da UC (comparado sem maiúsculas)      |
-| `status`      | string   | `approved` (lista inicial) ou `suggested` (proposto por alguém) |
-| `suggestedBy` | ObjectId | ref `users`; só nos temas sugeridos                             |
+| Campo         | Tipo     | Regras                                                     |
+| ------------- | -------- | ---------------------------------------------------------- |
+| `name`        | string   | obrigatório; único dentro da UC (comparado sem maiúsculas) |
+| `suggestedBy` | ObjectId | ref `users`; vazio nos temas da lista inicial (seed)       |
 
-Os temas sugeridos ficam logo utilizáveis por quem os sugeriu e aparecem aos outros depois de
-aprovados (decisão a confirmar no #13).
+Os temas sugeridos ficam logo visíveis a todos, sem moderação no MVP (não há papel de
+administrador). O frontend mostra-os marcados como "sugerido" quando têm `suggestedBy`. Um tema com
+o mesmo nome de outro da UC (sem distinguir maiúsculas) é recusado.
 
 ### `helprequests`
 
@@ -182,8 +181,8 @@ aprovados (decisão a confirmar no #13).
 | `title`          | string   | obrigatório, 5 a 120 caracteres                                      |
 | `description`    | string   | obrigatório, até 5000 caracteres                                     |
 | `status`         | string   | `open` → `in_progress` → `resolved`                                  |
-| `offers`         | Offer[]  | embebidas, ver abaixo; no máximo 50                                  |
-| `offersCount`    | number   | número de ofertas ativas; mantido com `$inc` (lista do feed, #14)    |
+| `offers`         | Offer[]  | embebidas, ver abaixo; no máximo 50 (garantido no filtro da escrita) |
+| `offersCount`    | number   | total de ofertas no array; só muda com `$push`/`$pull` (feed, #14)   |
 | `acceptedHelper` | ObjectId | ref `users`; preenchido ao aceitar uma oferta (#15)                  |
 | `resolution`     | object   | `{ answer, resolvedAt }`; `answer` obrigatório ao resolver (#16)     |
 | `rating`         | object   | `{ value: 'useful' \| 'very_useful', comment, ratedAt }` (#16)       |
@@ -201,17 +200,62 @@ aprovados (decisão a confirmar no #13).
 | Ação            | Quem             | Condição                        | Efeito                                                                               |
 | --------------- | ---------------- | ------------------------------- | ------------------------------------------------------------------------------------ |
 | Editar / apagar | autor            | `status: 'open'`                | `PATCH` / `DELETE`; ao apagar, removem-se também as notificações do pedido           |
-| Oferecer ajuda  | qualquer outro   | `open`, ainda sem oferta sua    | `$push` da oferta + `offersCount: +1`                                                |
+| Oferecer ajuda  | qualquer outro   | `open`, sem oferta sua, < 50    | `$push` da oferta + `offersCount: +1`                                                |
 | Retirar oferta  | o ajudante       | oferta `pending`                | `$pull` da oferta + `offersCount: -1`                                                |
 | Aceitar oferta  | autor            | `open`, oferta `pending`        | oferta → `accepted`, restantes → `declined`, `acceptedHelper`, `status: in_progress` |
 | Chat            | autor e ajudante | `in_progress`                   | ver `messages`                                                                       |
 | Resolver        | autor            | `in_progress`                   | `resolution`, `status: resolved`; passa a só de leitura e entra no arquivo           |
 | Avaliar         | autor            | `resolved`, ainda sem avaliação | `rating`                                                                             |
 
-Cada transição é um único `findOneAndUpdate` com a condição no filtro (por exemplo
-`{ _id, author: me, status: 'open', 'offers._id': offerId }`). Assim, dois pedidos simultâneos
-(aceitar duas ofertas ao mesmo tempo, oferecer duas vezes) não deixam o documento num estado
-inválido: o segundo não encontra o documento e a API responde `409`.
+Cada transição é um único `findOneAndUpdate` com todas as condições no filtro. Assim, dois pedidos
+simultâneos (aceitar duas ofertas ao mesmo tempo, oferecer duas vezes, passar o limite de ofertas)
+não deixam o documento num estado inválido: o segundo já não encontra o documento. Por exemplo:
+
+```js
+// Oferecer ajuda: aberto, não é o autor, ainda sem oferta sua e menos de 50 ofertas
+HelpRequest.findOneAndUpdate(
+  {
+    _id: requestId,
+    status: 'open',
+    author: { $ne: me },
+    'offers.helper': { $ne: me },
+    'offers.49': { $exists: false },
+  },
+  { $push: { offers: { helper: me, message, status: 'pending' } }, $inc: { offersCount: 1 } },
+  { new: true },
+)
+
+// Aceitar oferta: só o autor, pedido aberto e oferta pendente
+HelpRequest.findOneAndUpdate(
+  {
+    _id: requestId,
+    author: me,
+    status: 'open',
+    offers: { $elemMatch: { _id: offerId, status: 'pending' } },
+  },
+  {
+    $set: {
+      status: 'in_progress',
+      acceptedHelper: helperId,
+      'offers.$[o].status': 'declined',
+      'offers.$[a].status': 'accepted',
+    },
+  },
+  { new: true, arrayFilters: [{ 'o._id': { $ne: offerId } }, { 'a._id': offerId }] },
+)
+```
+
+`offersCount` é o total de ofertas no array: aceitar uma oferta muda o estado das ofertas mas não o
+contador.
+
+**Códigos de erro.** Quando o `findOneAndUpdate` devolve `null`, a API lê o pedido (só neste caso,
+o caminho normal continua a ser uma escrita) para responder com o código certo:
+
+| Situação                                                         | Resposta |
+| ---------------------------------------------------------------- | -------- |
+| O pedido (ou a oferta) não existe                                | `404`    |
+| Existe, mas o utilizador não pode fazer a ação (não é o autor)   | `403`    |
+| Pode, mas o estado já não o permite (já aceite, limite atingido) | `409`    |
 
 Exemplo de um pedido resolvido:
 
@@ -341,10 +385,13 @@ Hipóteses que não entram no MVP (#36, #37, #38): pontos de reputação, sessõ
 integração com o My IPVC/Moodle. Se forem validadas, a reputação pode partir dos `rating` já
 guardados nos pedidos, sem mudar o modelo.
 
-## Pontos para a revisão
+## Decisões da revisão
 
-1. Temas sugeridos: ficam visíveis a todos logo, ou só depois de aprovados?
-2. UCs comuns a vários cursos (ex.: Matemática): por agora uma UC pertence a um só curso; se for
+Decididas na revisão do PR #41:
+
+1. **Temas sugeridos:** ficam visíveis a todos logo, marcados como "sugerido", sem moderação no MVP.
+2. **UCs comuns a vários cursos** (ex.: Matemática): por agora uma UC pertence a um só curso; se for
    preciso, `course` passa a `courses: ObjectId[]`.
-3. A avaliação (`useful` / `very_useful`) chega, ou preferimos uma escala de 1 a 5?
-4. Retirar uma oferta apaga-a (`$pull`); é suficiente ou queremos manter o histórico?
+3. **Avaliação:** `useful` / `very_useful` chega; a reputação ainda é uma hipótese (#36).
+4. **Retirar uma oferta:** apaga-a com `$pull`, sem histórico.
+5. **Curso e ano** obrigatórios no registo; anos de 1 a 3, porque o MVP cobre só licenciaturas.
