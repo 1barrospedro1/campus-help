@@ -1,23 +1,25 @@
 import { useEffect, useState } from 'react'
-
-type ApiStatus = 'a verificar' | 'ligada' | 'sem ligação'
+import { api, ErroApi } from '../api.ts'
 
 // Feed de pedidos (wireframe 1), implementado no #20.
 // Por agora só confirma que o cliente chega à API.
 function Feed() {
-  const [api, setApi] = useState<ApiStatus>('a verificar')
+  const [estadoApi, setEstadoApi] = useState('a verificar')
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => setApi(res.ok ? 'ligada' : 'sem ligação'))
-      .catch(() => setApi('sem ligação'))
+    api
+      .get<{ status: string }>('/health')
+      .then(() => setEstadoApi('ligada'))
+      .catch((erro: unknown) =>
+        setEstadoApi(erro instanceof ErroApi ? erro.message : 'sem ligação'),
+      )
   }, [])
 
   return (
     <main>
       <h1>Pedidos de ajuda</h1>
       <p>
-        API: <strong>{api}</strong>
+        API: <strong>{estadoApi}</strong>
       </p>
     </main>
   )
