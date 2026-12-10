@@ -1,26 +1,27 @@
-import { useEffect, useState } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import Feed from './paginas/Feed.tsx'
+import Login from './paginas/Login.tsx'
+import NaoEncontrada from './paginas/NaoEncontrada.tsx'
+import NovoPedido from './paginas/NovoPedido.tsx'
+import Pedido from './paginas/Pedido.tsx'
+import Perfil from './paginas/Perfil.tsx'
+import Registo from './paginas/Registo.tsx'
 
-type ApiStatus = 'a verificar' | 'ligada' | 'sem ligação'
-
-// Página provisória: só confirma que o cliente chega à API.
-// O layout e as rotas da aplicação entram no issue #18.
+// Cada endereço mostra uma página. As páginas ainda estão vazias:
+// cada uma é preenchida no seu issue (#19 a #23).
 function App() {
-  const [api, setApi] = useState<ApiStatus>('a verificar')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => setApi(res.ok ? 'ligada' : 'sem ligação'))
-      .catch(() => setApi('sem ligação'))
-  }, [])
-
   return (
-    <main>
-      <h1>Campus Help</h1>
-      <p>Rede de entreajuda académica do IPVC.</p>
-      <p>
-        API: <strong>{api}</strong>
-      </p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Feed />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registo" element={<Registo />} />
+        <Route path="/pedidos/novo" element={<NovoPedido />} />
+        <Route path="/pedidos/:id" element={<Pedido />} />
+        <Route path="/perfil" element={<Perfil />} />
+        <Route path="*" element={<NaoEncontrada />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
