@@ -60,6 +60,20 @@
   text-decoration: none;
 }
 
+.sair {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.sair:hover {
+  opacity: 1;
+}
+
 /* A partir de 48rem (tablet e PC): tudo numa só linha, pesquisa ao centro. */
 @media (min-width: 48rem) {
   .conteudo {

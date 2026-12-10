@@ -1,9 +1,13 @@
 import { Link, Outlet } from 'react-router'
+import { useAutenticacao } from '../autenticacao/contexto.ts'
 import styles from './Layout.module.css'
 
 // Barra de cima comum a todas as páginas com sessão iniciada (wireframe 1).
 // O <Outlet /> é o sítio onde aparece a página da rota atual.
 function Layout() {
+  // Ao sair, a RotaProtegida deixa de ter utilizador e manda para o login.
+  const { sair } = useAutenticacao()
+
   return (
     <>
       <header className={styles.barra}>
@@ -27,6 +31,9 @@ function Layout() {
             <Link to="/perfil" className={styles.perfil}>
               Perfil
             </Link>
+            <button type="button" className={styles.sair} onClick={sair}>
+              Sair
+            </button>
           </nav>
         </div>
       </header>

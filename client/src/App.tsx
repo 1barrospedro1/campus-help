@@ -1,4 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
+import FornecedorAutenticacao from './autenticacao/FornecedorAutenticacao.tsx'
+import RotaProtegida from './autenticacao/RotaProtegida.tsx'
 import Layout from './componentes/Layout.tsx'
 import Feed from './paginas/Feed.tsx'
 import Login from './paginas/Login.tsx'
@@ -12,22 +14,26 @@ import Registo from './paginas/Registo.tsx'
 // cada uma é preenchida no seu issue (#19 a #23).
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Sem barra de cima: ainda não há sessão iniciada. */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/registo" element={<Registo />} />
+    <FornecedorAutenticacao>
+      <BrowserRouter>
+        <Routes>
+          {/* Sem barra de cima: ainda não há sessão iniciada. */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/registo" element={<Registo />} />
 
-        {/* Com a barra de cima: o Layout mostra a página dentro dele. */}
-        <Route element={<Layout />}>
-          <Route path="/" element={<Feed />} />
-          <Route path="/pedidos/novo" element={<NovoPedido />} />
-          <Route path="/pedidos/:id" element={<Pedido />} />
-          <Route path="/perfil" element={<Perfil />} />
-          <Route path="*" element={<NaoEncontrada />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+          {/* Só com sessão iniciada, e com a barra de cima à volta da página. */}
+          <Route element={<RotaProtegida />}>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Feed />} />
+              <Route path="/pedidos/novo" element={<NovoPedido />} />
+              <Route path="/pedidos/:id" element={<Pedido />} />
+              <Route path="/perfil" element={<Perfil />} />
+              <Route path="*" element={<NaoEncontrada />} />
+            </Route>
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </FornecedorAutenticacao>
   )
 }
 
