@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
+import Layout from './componentes/Layout.tsx'
 import Feed from './paginas/Feed.tsx'
 import Login from './paginas/Login.tsx'
 import NaoEncontrada from './paginas/NaoEncontrada.tsx'
@@ -13,13 +14,18 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Feed />} />
+        {/* Sem barra de cima: ainda não há sessão iniciada. */}
         <Route path="/login" element={<Login />} />
         <Route path="/registo" element={<Registo />} />
-        <Route path="/pedidos/novo" element={<NovoPedido />} />
-        <Route path="/pedidos/:id" element={<Pedido />} />
-        <Route path="/perfil" element={<Perfil />} />
-        <Route path="*" element={<NaoEncontrada />} />
+
+        {/* Com a barra de cima: o Layout mostra a página dentro dele. */}
+        <Route element={<Layout />}>
+          <Route path="/" element={<Feed />} />
+          <Route path="/pedidos/novo" element={<NovoPedido />} />
+          <Route path="/pedidos/:id" element={<Pedido />} />
+          <Route path="/perfil" element={<Perfil />} />
+          <Route path="*" element={<NaoEncontrada />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   )
