@@ -1,0 +1,11 @@
+import { Router } from 'express'
+import { healthRouter } from './modules/health/health.routes.js'
+
+/**
+ * Todas as rotas da API, montadas em /api.
+ * Cada módulo (auth, users, courses, requests...) tem a sua pasta em modules/ com
+ * *.routes.ts, *.controller.ts, *.service.ts e *.model.ts, e regista-se aqui.
+ */
+export const apiRouter = Router()
+
+apiRouter.use('/health', healthRouter)
