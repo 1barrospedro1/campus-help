@@ -26,15 +26,29 @@ export function guardarToken(token: string | null): void {
   }
 }
 
+// Um problema num campo, nos erros de validação (ex.: { caminho: 'body.email', mensagem: '...' }).
+export type DetalheErro = { caminho: string; mensagem: string }
+
 // Erro devolvido pela API (ou falta de ligação, com estado 0).
-// O ecrã mostra a `message` ao utilizador e pode decidir pelo `estado`.
+// O ecrã mostra a `message` ao utilizador e pode decidir pelo `estado` ou pelo `codigo`
+// (ex.: 'VALIDATION_ERROR', 'DUPLICATE'; lista em docs/api.md).
+// Os formulários usam os `detalhes` para mostrar cada erro junto do campo certo.
 export class ErroApi extends Error {
   readonly estado: number
+  readonly codigo: string | null
+  readonly detalhes: DetalheErro[]
 
-  constructor(estado: number, mensagem: string) {
+  constructor(
+    estado: number,
+    mensagem: string,
+    codigo: string | null = null,
+    detalhes: DetalheErro[] = [],
+  ) {
     super(mensagem)
     this.name = 'ErroApi'
     this.estado = estado
+    this.codigo = codigo
+    this.detalhes = detalhes
   }
 }
 
@@ -59,7 +73,7 @@ async function pedido<T>(metodo: Metodo, caminho: string, corpo?: unknown): Prom
   }
 
   const dados = await lerJson(resposta)
-  if (!resposta.ok) throw new ErroApi(resposta.status, mensagemDeErro(dados, resposta.status))
+  if (!resposta.ok) throw erroDaResposta(dados, resposta.status)
   return dados as T
 }
 
@@ -74,13 +88,37 @@ async function lerJson(resposta: Response): Promise<unknown> {
   }
 }
 
-// O formato dos erros da API fica definido no #8. Por agora aceita { error } e { message }.
-function mensagemDeErro(dados: unknown, estado: number): string {
-  if (dados && typeof dados === 'object') {
-    const { error, message } = dados as { error?: unknown; message?: unknown }
-    if (typeof error === 'string') return error
-    if (typeof message === 'string') return message
+// A API responde sempre { error: { code, message, details } } (formato do #8, em docs/api.md).
+// Se a resposta não vier nesse formato (ex.: erro de um proxy), usa a mensagem por estado.
+function erroDaResposta(dados: unknown, estado: number): ErroApi {
+  const erro = (dados as { error?: unknown } | undefined)?.error
+  if (!erro || typeof erro !== 'object') return new ErroApi(estado, mensagemPorEstado(estado))
+
+  const { code, message, details } = erro as {
+    code?: unknown
+    message?: unknown
+    details?: unknown
   }
+  return new ErroApi(
+    estado,
+    typeof message === 'string' && message ? message : mensagemPorEstado(estado),
+    typeof code === 'string' ? code : null,
+    lerDetalhes(details),
+  )
+}
+
+// Fica só com os detalhes que têm caminho e mensagem em texto.
+function lerDetalhes(details: unknown): DetalheErro[] {
+  if (!Array.isArray(details)) return []
+  return details.flatMap((d) => {
+    const { path, message } = (d ?? {}) as { path?: unknown; message?: unknown }
+    return typeof path === 'string' && typeof message === 'string'
+      ? [{ caminho: path, mensagem: message }]
+      : []
+  })
+}
+
+function mensagemPorEstado(estado: number): string {
   if (estado === 401) return 'A sessão terminou. Entra outra vez.'
   if (estado === 403) return 'Não tens permissão para fazer isto.'
   if (estado === 404) return 'Não encontrado.'
