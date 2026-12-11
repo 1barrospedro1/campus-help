@@ -63,9 +63,21 @@ Todas as respostas de erro têm o mesmo formato:
 | `TOO_MANY_REQUESTS` | 429  | limite das rotas de autenticação (20 em 15 minutos)     |
 | `INTERNAL_ERROR`    | 500  | qualquer outro erro; o detalhe só aparece no log        |
 
-Nos `VALIDATION_ERROR`, `details` lista todos os problemas de uma vez, com o caminho do campo
-(`body.title`, `params.id`, `query.page`) e a mensagem em português, para o frontend os mostrar
-junto de cada campo.
+Nos `VALIDATION_ERROR` e nos `DUPLICATE`, `details` é sempre uma lista de `{ path, message }`,
+com o caminho do campo (`body.title`, `params.id`, `query.page`) e a mensagem em português, para
+o frontend mostrar cada erro junto do campo. A validação lista todos os problemas de uma vez. No
+`DUPLICATE`, o caminho é o do campo do índice único no corpo (ex.: `body.email`), e o valor
+repetido nunca é devolvido:
+
+```json
+{
+  "error": {
+    "code": "DUPLICATE",
+    "message": "Já existe um registo com estes dados",
+    "details": [{ "path": "body.email", "message": "Este valor já está registado" }]
+  }
+}
+```
 
 Para responder com um erro, lança-se um `HttpError`; não é preciso `try/catch` nos handlers
 `async`, porque o Express 5 encaminha as promessas rejeitadas para o tratador de erros:

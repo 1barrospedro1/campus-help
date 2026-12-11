@@ -52,12 +52,18 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     })
   }
 
-  // Índice único violado (ex.: email já registado)
+  // Índice único violado (ex.: email já registado). Os detalhes têm o mesmo formato que os da
+  // validação, para o formulário mostrar o erro junto do campo. Assume-se que o campo do índice
+  // tem o mesmo nome no corpo do pedido (ex.: email). O valor repetido nunca é devolvido.
   if (err?.code === 11000) {
+    const fields = err.keyValue ? Object.keys(err.keyValue) : []
     return send(res, 409, {
       code: 'DUPLICATE',
       message: 'Já existe um registo com estes dados',
-      details: err.keyValue ? Object.keys(err.keyValue) : undefined,
+      details: fields.map((field) => ({
+        path: `body.${field}`,
+        message: 'Este valor já está registado',
+      })),
     })
   }
 
