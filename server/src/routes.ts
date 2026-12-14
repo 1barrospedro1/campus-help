@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { coursesRouter, ucsRouter } from './modules/courses/courses.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 
 /**
@@ -9,3 +10,5 @@ import { healthRouter } from './modules/health/health.routes.js'
 export const apiRouter = Router()
 
 apiRouter.use('/health', healthRouter)
+apiRouter.use('/courses', coursesRouter)
+apiRouter.use('/ucs', ucsRouter)
