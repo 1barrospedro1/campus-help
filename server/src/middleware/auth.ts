@@ -19,14 +19,23 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
   if (!env.JWT_SECRET) return next(new Error('JWT_SECRET não está definido'))
 
   try {
-    const payload = jwt.verify(header.slice('Bearer '.length), env.JWT_SECRET)
-    const sub = typeof payload === 'object' ? payload.sub : undefined
-    if (!sub || !Types.ObjectId.isValid(sub)) throw new Error('sub inválido')
-    req.user = { id: sub }
+    req.user = { id: verifyToken(header.slice('Bearer '.length)) }
   } catch {
     return next(HttpError.unauthorized('Sessão inválida ou expirada. Entra outra vez.'))
   }
   next()
+}
+
+/**
+ * Valida um JWT e devolve o id do utilizador (`sub`). Lança um erro se for inválido ou expirado.
+ * Usado pelo requireAuth e pela autenticação das ligações Socket.IO (#24).
+ */
+export function verifyToken(token: string): string {
+  if (!env.JWT_SECRET) throw new Error('JWT_SECRET não está definido')
+  const payload = jwt.verify(token, env.JWT_SECRET)
+  const sub = typeof payload === 'object' ? payload.sub : undefined
+  if (!sub || !Types.ObjectId.isValid(sub)) throw new Error('Token sem utilizador válido')
+  return sub
 }
 
 /** Id do utilizador autenticado, como ObjectId. Só em rotas com requireAuth. */

@@ -1,6 +1,8 @@
 import { Types, type QueryFilter, type UpdateQuery } from 'mongoose'
 import { HttpError } from '../../lib/http-error.js'
 import { Uc } from '../courses/uc.model.js'
+import { notify, notifyNewRequest } from '../notifications/notifications.service.js'
+import { emitToAll, emitToUsers, removeUserFromRequest } from '../../realtime/io.js'
 import {
   HelpRequest,
   MAX_OFFERS,
@@ -109,7 +111,12 @@ export async function createRequest(
     title: input.title,
     description: input.description,
   })
-  return getRequest(created._id)
+  const detail = await getRequest(created._id)
+  // Tempo real (#26): o pedido aparece no feed de quem está ligado e nos alertas de quem
+  // tem a UC nas competências.
+  emitToAll('request:new', { ...detail, offers: undefined })
+  void notifyNewRequest(created._id, uc._id, author)
+  return detail
 }
 
 export type ListQuery = {
@@ -232,12 +239,33 @@ async function explainFailure(
   throw HttpError.conflict(messages.conflict)
 }
 
+/** Avisa quem está envolvido no pedido de que ele mudou (o frontend volta a pedir o detalhe). */
+function emitUpdated(r: {
+  _id: Id
+  author: Id
+  status: string
+  offersCount: number
+  acceptedHelper?: Id | null
+  offers: { helper: Id }[]
+}) {
+  const people = [
+    r.author,
+    ...(r.acceptedHelper ? [r.acceptedHelper] : []),
+    ...r.offers.map((o) => o.helper),
+  ]
+  emitToUsers([...new Set(people.map((p) => p.toString()))], 'request:updated', {
+    id: r._id.toString(),
+    status: r.status,
+    offersCount: r.offersCount,
+  })
+}
+
 // ---------------------------------------------------------------------------------------------
 // Ofertas (#15)
 // ---------------------------------------------------------------------------------------------
 
 export async function offerHelp(me: Id, id: string, message?: string) {
-  await transition(
+  const updated = await transition(
     id,
     me,
     'other',
@@ -253,6 +281,8 @@ export async function offerHelp(me: Id, id: string, message?: string) {
       conflict: 'Já te ofereceste, o pedido já não está aberto ou atingiu o limite de ofertas',
     },
   )
+  emitUpdated(updated)
+  await notify([updated.author], 'new_offer', updated._id, me)
   return getRequest(id)
 }
 
@@ -271,6 +301,7 @@ export async function withdrawOffer(me: Id, id: string, offerId: string) {
     if (!o.helper.equals(me)) throw HttpError.forbidden('Só podes retirar as tuas ofertas')
     throw HttpError.conflict('Esta oferta já foi aceite ou recusada')
   }
+  emitUpdated(updated)
   return getRequest(id)
 }
 
@@ -280,7 +311,7 @@ export async function acceptOffer(me: Id, id: string, offerId: string) {
   const helper = current?.offers.find((o) => o._id.equals(offer))?.helper
   if (current && !helper) throw HttpError.notFound('Oferta não encontrada')
 
-  await transition(
+  const updated = await transition(
     id,
     me,
     'author',
@@ -299,6 +330,10 @@ export async function acceptOffer(me: Id, id: string, offerId: string) {
     },
     { arrayFilters: [{ 'other._id': { $ne: offer } }, { 'chosen._id': offer }] },
   )
+  emitUpdated(updated)
+  if (updated.acceptedHelper) {
+    await notify([updated.acceptedHelper], 'offer_accepted', updated._id, me)
+  }
   return getRequest(id)
 }
 
@@ -308,7 +343,8 @@ export async function acceptOffer(me: Id, id: string, offerId: string) {
 
 /** O ajudante aceite desapareceu: o pedido volta a aberto e o autor pode escolher outra oferta. */
 export async function reopenRequest(me: Id, id: string) {
-  await transition(
+  const before = await HelpRequest.findById(id).select('acceptedHelper').lean()
+  const updated = await transition(
     id,
     me,
     'author',
@@ -317,6 +353,7 @@ export async function reopenRequest(me: Id, id: string) {
       $set: {
         status: 'open',
         'offers.$[accepted].status': 'declined',
+        'offers.$[accepted].released': true,
         'offers.$[declined].status': 'pending',
       },
       $unset: { acceptedHelper: 1 },
@@ -326,14 +363,23 @@ export async function reopenRequest(me: Id, id: string) {
       conflict: 'Só se pode reabrir um pedido em curso',
     },
     {
-      arrayFilters: [{ 'accepted.status': 'accepted' }, { 'declined.status': 'declined' }],
+      arrayFilters: [
+        { 'accepted.status': 'accepted' },
+        { 'declined.status': 'declined', 'declined.released': { $ne: true } },
+      ],
     },
   )
+  const former = before?.acceptedHelper
+  if (former) {
+    removeUserFromRequest(former.toString(), id)
+    await notify([former], 'request_reopened', updated._id, me)
+  }
+  emitUpdated(updated)
   return getRequest(id)
 }
 
 export async function resolveRequest(me: Id, id: string, answer: string) {
-  await transition(
+  const updated = await transition(
     id,
     me,
     'author',
@@ -344,6 +390,10 @@ export async function resolveRequest(me: Id, id: string, answer: string) {
       conflict: 'Só se pode resolver um pedido em curso',
     },
   )
+  emitUpdated(updated)
+  if (updated.acceptedHelper) {
+    await notify([updated.acceptedHelper], 'request_resolved', updated._id, me)
+  }
   return getRequest(id)
 }
 
