@@ -4,6 +4,7 @@ import helmet from 'helmet'
 import { env, isProduction } from './config/env.js'
 import { errorHandler } from './middleware/error-handler.js'
 import { notFound } from './middleware/not-found.js'
+import './models.js'
 import { apiRouter } from './routes.js'
 
 // A aplicação Express fica separada do arranque (index.ts) para poder ser testada
