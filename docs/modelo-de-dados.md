@@ -172,20 +172,20 @@ o mesmo nome de outro da UC (sem distinguir maiúsculas) é recusado.
 
 ### `helprequests`
 
-| Campo            | Tipo     | Regras                                                               |
-| ---------------- | -------- | -------------------------------------------------------------------- |
-| `author`         | ObjectId | obrigatório, ref `users`                                             |
-| `course`         | ObjectId | obrigatório, ref `courses`; copiado da UC para filtrar sem `$lookup` |
-| `uc`             | ObjectId | obrigatório, ref `ucs`                                               |
-| `topic`          | object   | `{ _id, name }`: cópia do tema da UC no momento do pedido; opcional  |
-| `title`          | string   | obrigatório, 5 a 120 caracteres                                      |
-| `description`    | string   | obrigatório, até 5000 caracteres                                     |
-| `status`         | string   | `open` → `in_progress` → `resolved`                                  |
-| `offers`         | Offer[]  | embebidas, ver abaixo; no máximo 50 (garantido no filtro da escrita) |
-| `offersCount`    | number   | total de ofertas no array; só muda com `$push`/`$pull` (feed, #14)   |
-| `acceptedHelper` | ObjectId | ref `users`; preenchido ao aceitar uma oferta (#15)                  |
-| `resolution`     | object   | `{ answer, resolvedAt }`; `answer` obrigatório ao resolver (#16)     |
-| `rating`         | object   | `{ value: 'useful' \| 'very_useful', comment, ratedAt }` (#16)       |
+| Campo            | Tipo     | Regras                                                                    |
+| ---------------- | -------- | ------------------------------------------------------------------------- |
+| `author`         | ObjectId | obrigatório, ref `users`                                                  |
+| `course`         | ObjectId | obrigatório, ref `courses`; copiado da UC para filtrar sem `$lookup`      |
+| `uc`             | ObjectId | obrigatório, ref `ucs`                                                    |
+| `topic`          | object   | `{ _id, name }`: cópia do tema da UC no momento do pedido; opcional       |
+| `title`          | string   | obrigatório, 5 a 120 caracteres                                           |
+| `description`    | string   | obrigatório, até 5000 caracteres                                          |
+| `status`         | string   | `open` → `in_progress` → `resolved` (e `in_progress` → `open` ao reabrir) |
+| `offers`         | Offer[]  | embebidas, ver abaixo; no máximo 50 (garantido no filtro da escrita)      |
+| `offersCount`    | number   | total de ofertas no array; só muda com `$push`/`$pull` (feed, #14)        |
+| `acceptedHelper` | ObjectId | ref `users`; preenchido ao aceitar uma oferta (#15)                       |
+| `resolution`     | object   | `{ answer, resolvedAt }`; `answer` obrigatório ao resolver (#16)          |
+| `rating`         | object   | `{ value: 'useful' \| 'very_useful', comment, ratedAt }` (#16)            |
 
 **Offer** (subdocumento com `_id` próprio):
 
@@ -197,15 +197,16 @@ o mesmo nome de outro da UC (sem distinguir maiúsculas) é recusado.
 
 **Ciclo de vida e regras** (aplicadas na API, com operações atómicas):
 
-| Ação            | Quem             | Condição                        | Efeito                                                                               |
-| --------------- | ---------------- | ------------------------------- | ------------------------------------------------------------------------------------ |
-| Editar / apagar | autor            | `status: 'open'`                | `PATCH` / `DELETE`; ao apagar, removem-se também as notificações do pedido           |
-| Oferecer ajuda  | qualquer outro   | `open`, sem oferta sua, < 50    | `$push` da oferta + `offersCount: +1`                                                |
-| Retirar oferta  | o ajudante       | oferta `pending`                | `$pull` da oferta + `offersCount: -1`                                                |
-| Aceitar oferta  | autor            | `open`, oferta `pending`        | oferta → `accepted`, restantes → `declined`, `acceptedHelper`, `status: in_progress` |
-| Chat            | autor e ajudante | `in_progress`                   | ver `messages`                                                                       |
-| Resolver        | autor            | `in_progress`                   | `resolution`, `status: resolved`; passa a só de leitura e entra no arquivo           |
-| Avaliar         | autor            | `resolved`, ainda sem avaliação | `rating`                                                                             |
+| Ação            | Quem             | Condição                        | Efeito                                                                                  |
+| --------------- | ---------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
+| Editar / apagar | autor            | `status: 'open'`                | `PATCH` / `DELETE`; ao apagar, removem-se também as notificações do pedido              |
+| Oferecer ajuda  | qualquer outro   | `open`, sem oferta sua, < 50    | `$push` da oferta + `offersCount: +1`                                                   |
+| Retirar oferta  | o ajudante       | oferta `pending`                | `$pull` da oferta + `offersCount: -1`                                                   |
+| Aceitar oferta  | autor            | `open`, oferta `pending`        | oferta → `accepted`, restantes → `declined`, `acceptedHelper`, `status: in_progress`    |
+| Reabrir         | autor            | `in_progress`                   | oferta aceite → `declined`, restantes → `pending`, sem `acceptedHelper`, `status: open` |
+| Chat            | autor e ajudante | `in_progress`                   | ver `messages`                                                                          |
+| Resolver        | autor            | `in_progress`                   | `resolution`, `status: resolved`; passa a só de leitura e entra no arquivo              |
+| Avaliar         | autor            | `resolved`, ainda sem avaliação | `rating`                                                                                |
 
 Cada transição é um único `findOneAndUpdate` com todas as condições no filtro. Assim, dois pedidos
 simultâneos (aceitar duas ofertas ao mesmo tempo, oferecer duas vezes, passar o limite de ofertas)
@@ -247,6 +248,12 @@ HelpRequest.findOneAndUpdate(
 
 `offersCount` é o total de ofertas no array: aceitar uma oferta muda o estado das ofertas mas não o
 contador.
+
+**Reabrir** serve para quando o ajudante aceite desaparece: o pedido volta a `open`, as outras
+ofertas voltam a `pending` (o autor pode escolher outra) e a do antigo ajudante fica `declined`, por
+isso ele não se pode voltar a oferecer. As mensagens ficam guardadas; o novo ajudante vê o histórico,
+o que lhe dá o contexto do que já foi tentado. O antigo ajudante recebe uma notificação
+`request_reopened`.
 
 **Códigos de erro.** Quando o `findOneAndUpdate` devolve `null`, a API lê o pedido (só neste caso,
 o caminho normal continua a ser uma escrita) para responder com o código certo:
@@ -308,13 +315,13 @@ carrega-se por páginas, das mais recentes para as mais antigas.
 
 ### `notifications`
 
-| Campo       | Tipo     | Regras                                                              |
-| ----------- | -------- | ------------------------------------------------------------------- |
-| `recipient` | ObjectId | obrigatório, ref `users`                                            |
-| `type`      | string   | `new_request`, `new_offer`, `offer_accepted`, `request_resolved`    |
-| `request`   | ObjectId | ref `helprequests`                                                  |
-| `actor`     | ObjectId | ref `users`; quem causou o alerta (quem pediu, ofereceu ou aceitou) |
-| `readAt`    | date     | `null` enquanto não lida                                            |
+| Campo       | Tipo     | Regras                                                                               |
+| ----------- | -------- | ------------------------------------------------------------------------------------ |
+| `recipient` | ObjectId | obrigatório, ref `users`                                                             |
+| `type`      | string   | `new_request`, `new_offer`, `offer_accepted`, `request_reopened`, `request_resolved` |
+| `request`   | ObjectId | ref `helprequests`                                                                   |
+| `actor`     | ObjectId | ref `users`; quem causou o alerta (quem pediu, ofereceu ou aceitou)                  |
+| `readAt`    | date     | `null` enquanto não lida                                                             |
 
 Quando é criado um pedido na UC X (#26), a API procura `users` com `skills: X` (exceto o autor),
 grava uma notificação para cada um com `insertMany` e emite para as salas `user:<id>` de quem está
@@ -395,3 +402,4 @@ Decididas na revisão do PR #41:
 3. **Avaliação:** `useful` / `very_useful` chega; a reputação ainda é uma hipótese (#36).
 4. **Retirar uma oferta:** apaga-a com `$pull`, sem histórico.
 5. **Curso e ano** obrigatórios no registo; anos de 1 a 3, porque o MVP cobre só licenciaturas.
+6. **Reabrir um pedido** em curso (sugestão do André), para quando o ajudante aceite desaparece.
