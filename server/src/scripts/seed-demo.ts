@@ -18,8 +18,9 @@ import { seedCatalog } from './seed-catalog.js'
  *
  *   npm run seed:demo -w server
  *
- * Repõe tudo o que é de demonstração: apaga as contas com `isDemo: true` e os pedidos,
- * mensagens e notificações delas, e volta a criá-los. Não toca em contas reais.
+ * Repõe tudo o que é de demonstração: apaga os pedidos das contas `isDemo: true` (com as
+ * mensagens e notificações) e volta a criá-los. As contas são atualizadas e mantêm o mesmo id.
+ * Não toca em contas reais nem nos pedidos delas.
  * As contas já vêm com o email confirmado. A password é DEMO_PASSWORD (ou a de omissão).
  */
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'CampusHelp2026'
@@ -222,26 +223,32 @@ export async function seedDemo() {
     }),
   ])
   await HelpRequest.deleteMany({ _id: { $in: oldRequestIds } })
-  await User.deleteMany({ _id: { $in: oldIds } })
 
-  // Contas
+  // Contas: atualizadas pelo email, para manterem o mesmo _id. Assim as ofertas e mensagens delas
+  // em pedidos de contas reais continuam válidas depois de repor.
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10)
   const ids = {} as Record<Key, Types.ObjectId>
   for (const p of people) {
-    const user = await User.create({
-      name: p.name,
-      email: `demo.${p.key}@ipvc.pt`,
-      passwordHash,
-      course: course._id,
-      year: p.year,
-      skills: p.skills.map((s) => ucId(s)._id),
-      emailVerified: true,
-      isDemo: true,
-    })
+    const user = await User.findOneAndUpdate(
+      { email: `demo.${p.key}@ipvc.pt` },
+      {
+        $set: {
+          name: p.name,
+          passwordHash,
+          course: course._id,
+          year: p.year,
+          skills: p.skills.map((s) => ucId(s)._id),
+          emailVerified: true,
+          isDemo: true,
+        },
+      },
+      { upsert: true, returnDocument: 'after', runValidators: true },
+    )
     ids[p.key] = user._id
   }
 
   // Pedidos
+  let notificationCount = 0
   for (const r of requests) {
     const uc = ucId(r.uc)
     const topic = r.topic ? uc.topics.find((t) => t.name === r.topic) : undefined
@@ -282,9 +289,47 @@ export async function seedDemo() {
         })),
       )
     }
+
+    // Alertas por ler dos pedidos ainda ativos, os mesmos que a API criaria (#26), para o sino
+    // não aparecer vazio na demonstração.
+    if (!r.answer) {
+      const base = { request: doc._id, readAt: null }
+      const author = ids[r.author]
+      const alerts = [
+        ...people
+          .filter((p) => p.key !== r.author && (p.skills as readonly string[]).includes(r.uc))
+          .map((p) => ({
+            ...base,
+            recipient: ids[p.key],
+            type: 'new_request' as const,
+            actor: author,
+            createdAt: created,
+          })),
+        ...offers.map((o) => ({
+          ...base,
+          recipient: author,
+          type: 'new_offer' as const,
+          actor: o.helper,
+          createdAt: o.createdAt,
+        })),
+        ...(r.accepted
+          ? [
+              {
+                ...base,
+                recipient: ids[r.accepted],
+                type: 'offer_accepted' as const,
+                actor: author,
+                createdAt: daysAgo(r.daysAgo, -80),
+              },
+            ]
+          : []),
+      ]
+      await Notification.insertMany(alerts)
+      notificationCount += alerts.length
+    }
   }
 
-  return { ids, requests: requests.length }
+  return { ids, requests: requests.length, notifications: notificationCount }
 }
 
 // Quando corre como script: npm run seed:demo -w server
@@ -297,9 +342,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   await Promise.all(
     [Course, Uc, User, HelpRequest, Message, Notification].map((m) => m.syncIndexes()),
   )
-  const { ids, requests: n } = await seedDemo()
+  const { ids, requests: n, notifications } = await seedDemo()
 
-  console.log(`\nDemonstração reposta: ${people.length} contas e ${n} pedidos.`)
+  console.log(
+    `\nDemonstração reposta: ${people.length} contas, ${n} pedidos e ${notifications} alertas.`,
+  )
   console.log(`Password de todas as contas: ${DEMO_PASSWORD}\n`)
   for (const p of people) {
     console.log(`  demo.${p.key}@ipvc.pt`.padEnd(26), p.name)
