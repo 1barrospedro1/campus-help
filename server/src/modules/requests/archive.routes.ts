@@ -19,6 +19,7 @@ const query = z.object({
   q: z.string().trim().max(200).optional(),
   course: objectId.optional(),
   uc: objectId.optional(),
+  topic: objectId.optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 })
@@ -31,6 +32,7 @@ archiveRouter.get('/', validate({ query }), async (req, res) => {
   const filter: QueryFilter<HelpRequestDoc> = { status: 'resolved' }
   if (q.course) filter.course = new Types.ObjectId(q.course)
   if (q.uc) filter.uc = new Types.ObjectId(q.uc)
+  if (q.topic) filter['topic._id'] = new Types.ObjectId(q.topic)
   if (q.q) filter.$text = { $search: q.q }
 
   const find = HelpRequest.find(filter, q.q ? { score: { $meta: 'textScore' } } : {})

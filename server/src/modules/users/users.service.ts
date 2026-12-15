@@ -77,7 +77,7 @@ export async function updateMyProfile(
     }
     set.skills = unique.map((id) => new Types.ObjectId(id))
   }
-  if (details.length > 0) throw HttpError.badRequest('Dados inválidos', details)
+  if (details.length > 0) throw HttpError.validation(details)
 
   const updated = await User.findByIdAndUpdate(me, { $set: set }, { runValidators: true })
   if (!updated) throw HttpError.notFound('Utilizador não encontrado')

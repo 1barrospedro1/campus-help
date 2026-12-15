@@ -61,7 +61,7 @@ export async function suggestTopic(ucId: string, name: string, userId: Types.Obj
   const updated = await Uc.findOneAndUpdate(
     { _id: ucId, 'topics.name': { $ne: name } },
     { $push: { topics: { name, suggestedBy: userId } } },
-    { new: true, collation: ptInsensitive, runValidators: true },
+    { returnDocument: 'after', collation: ptInsensitive, runValidators: true },
   ).lean()
 
   if (!updated) {

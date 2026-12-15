@@ -18,6 +18,11 @@ export class HttpError extends Error {
     return new HttpError(400, 'BAD_REQUEST', message, details)
   }
 
+  /** Erros de campo detetados nos services, no mesmo formato que os do zod. */
+  static validation(details: { path: string; message: string }[]) {
+    return new HttpError(400, 'VALIDATION_ERROR', 'Dados inválidos', details)
+  }
+
   static unauthorized(message = 'Autenticação necessária') {
     return new HttpError(401, 'UNAUTHORIZED', message)
   }

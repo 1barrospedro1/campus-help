@@ -1,6 +1,8 @@
 import { Types, type QueryFilter, type UpdateQuery } from 'mongoose'
 import { HttpError } from '../../lib/http-error.js'
 import { Uc } from '../courses/uc.model.js'
+import { Message } from '../messages/message.model.js'
+import { Notification } from '../notifications/notification.model.js'
 import { notify, notifyNewRequest } from '../notifications/notifications.service.js'
 import { emitToAll, emitToUsers, removeUserFromRequest } from '../../realtime/io.js'
 import {
@@ -84,14 +86,12 @@ export async function getRequest(id: string | Id): Promise<RequestDetail> {
 async function resolveUcAndTopic(ucId: string, topicId: string | null | undefined) {
   const uc = await Uc.findById(ucId).lean()
   if (!uc) {
-    throw HttpError.badRequest('Dados inválidos', [
-      { path: 'body.uc', message: 'UC não encontrada' },
-    ])
+    throw HttpError.validation([{ path: 'body.uc', message: 'UC não encontrada' }])
   }
   if (!topicId) return { uc, topic: undefined }
   const topic = uc.topics.find((t) => t._id.toString() === topicId)
   if (!topic) {
-    throw HttpError.badRequest('Dados inválidos', [
+    throw HttpError.validation([
       { path: 'body.topic', message: 'Este tema não pertence à UC escolhida' },
     ])
   }
@@ -194,6 +194,8 @@ export async function deleteRequest(me: Id, id: string) {
       conflict: 'Só se pode apagar um pedido enquanto está aberto',
     })
   }
+  // Um pedido reaberto já pode ter mensagens e notificações: não ficam órfãs.
+  await Promise.all([Message.deleteMany({ request: id }), Notification.deleteMany({ request: id })])
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -217,7 +219,7 @@ async function transition(
   options: { arrayFilters?: Record<string, unknown>[] } = {},
 ) {
   const updated = await HelpRequest.findOneAndUpdate({ _id: id, ...conditions }, update, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
     ...options,
   })
@@ -291,7 +293,7 @@ export async function withdrawOffer(me: Id, id: string, offerId: string) {
   const updated = await HelpRequest.findOneAndUpdate(
     { _id: id, offers: { $elemMatch: { _id: offer, helper: me, status: 'pending' } } },
     { $pull: { offers: { _id: offer } }, $inc: { offersCount: -1 } },
-    { new: true },
+    { returnDocument: 'after' },
   )
   if (!updated) {
     const current = await HelpRequest.findOne({ _id: id }).select('offers').lean()
