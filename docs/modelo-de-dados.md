@@ -189,11 +189,12 @@ o mesmo nome de outro da UC (sem distinguir maiúsculas) é recusado.
 
 **Offer** (subdocumento com `_id` próprio):
 
-| Campo     | Tipo     | Regras                                                  |
-| --------- | -------- | ------------------------------------------------------- |
-| `helper`  | ObjectId | obrigatório, ref `users`; diferente de `author`         |
-| `message` | string   | opcional, até 500 caracteres (ex.: "posso hoje às 18h") |
-| `status`  | string   | `pending`, `accepted` ou `declined`                     |
+| Campo      | Tipo     | Regras                                                  |
+| ---------- | -------- | ------------------------------------------------------- |
+| `helper`   | ObjectId | obrigatório, ref `users`; diferente de `author`         |
+| `message`  | string   | opcional, até 500 caracteres (ex.: "posso hoje às 18h") |
+| `status`   | string   | `pending`, `accepted` ou `declined`                     |
+| `released` | boolean  | `true` na oferta do ajudante que saiu ao reabrir        |
 
 **Ciclo de vida e regras** (aplicadas na API, com operações atómicas):
 
@@ -251,7 +252,8 @@ contador.
 
 **Reabrir** serve para quando o ajudante aceite desaparece: o pedido volta a `open`, as outras
 ofertas voltam a `pending` (o autor pode escolher outra) e a do antigo ajudante fica `declined`, por
-isso ele não se pode voltar a oferecer. As mensagens ficam guardadas; o novo ajudante vê o histórico,
+isso ele não se pode voltar a oferecer. Essa oferta leva também `released: true`, para continuar
+recusada se o pedido for reaberto outra vez. As mensagens ficam guardadas; o novo ajudante vê o histórico,
 o que lhe dá o contexto do que já foi tentado. O antigo ajudante recebe uma notificação
 `request_reopened`.
 
