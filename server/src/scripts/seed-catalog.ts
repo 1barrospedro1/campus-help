@@ -18,14 +18,14 @@ export async function seedCatalog() {
     const course = await Course.findOneAndUpdate(
       { code: c.code },
       { $set: { name: c.name, school: c.school } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     )
 
     for (const u of c.ucs) {
       const uc = await Uc.findOneAndUpdate(
         { course: course._id, name: u.name },
         { $set: { year: u.year, semester: u.semester } },
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: 'after' },
       )
       ucCount++
 
