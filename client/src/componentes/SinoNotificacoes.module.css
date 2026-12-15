@@ -1,0 +1,125 @@
+.caixa {
+  position: relative;
+}
+
+.sino {
+  position: relative;
+  display: flex;
+  padding: 0.375rem;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.contador {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.25rem;
+  min-width: 1.125rem;
+  padding: 0 0.25rem;
+  border-radius: 1rem;
+  background: var(--cor-destaque);
+  color: var(--cor-escura);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+/* No telemóvel o painel ocupa a largura do ecrã; no PC fica preso ao sino. */
+.painel {
+  position: fixed;
+  top: 3.75rem;
+  right: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  max-height: 70vh;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 8px 24px rgb(30 42 58 / 20%);
+  overflow-y: auto;
+}
+
+@media (min-width: 48rem) {
+  .painel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    left: auto;
+    width: 22rem;
+  }
+}
+
+.topo {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.lerTodas {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.nota {
+  margin: 0;
+  padding: 1rem;
+  color: var(--cor-texto-suave);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerta,
+.alertaPorLer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-bottom: 1px solid var(--cor-borda);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alertaPorLer {
+  background: #fdf1e8;
+}
+
+.alerta:hover,
+.alertaPorLer:hover {
+  background: var(--cor-fundo);
+}
+
+.pedido,
+.quando {
+  color: var(--cor-texto-suave);
+}
+
+.quando {
+  font-size: 0.75rem;
+}
