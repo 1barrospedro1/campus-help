@@ -11,6 +11,8 @@ const offerSchema = new Schema(
     helper: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     message: { type: String, trim: true, maxlength: 500 },
     status: { type: String, enum: OFFER_STATUS, default: 'pending' },
+    // Oferta do ajudante que saiu quando o pedido foi reaberto: fica recusada para sempre.
+    released: { type: Boolean },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 )

@@ -82,14 +82,12 @@ export async function getRequest(id: string | Id): Promise<RequestDetail> {
 async function resolveUcAndTopic(ucId: string, topicId: string | null | undefined) {
   const uc = await Uc.findById(ucId).lean()
   if (!uc) {
-    throw HttpError.badRequest('Dados inválidos', [
-      { path: 'body.uc', message: 'UC não encontrada' },
-    ])
+    throw HttpError.validation([{ path: 'body.uc', message: 'UC não encontrada' }])
   }
   if (!topicId) return { uc, topic: undefined }
   const topic = uc.topics.find((t) => t._id.toString() === topicId)
   if (!topic) {
-    throw HttpError.badRequest('Dados inválidos', [
+    throw HttpError.validation([
       { path: 'body.topic', message: 'Este tema não pertence à UC escolhida' },
     ])
   }
@@ -210,7 +208,7 @@ async function transition(
   options: { arrayFilters?: Record<string, unknown>[] } = {},
 ) {
   const updated = await HelpRequest.findOneAndUpdate({ _id: id, ...conditions }, update, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
     ...options,
   })
@@ -261,7 +259,7 @@ export async function withdrawOffer(me: Id, id: string, offerId: string) {
   const updated = await HelpRequest.findOneAndUpdate(
     { _id: id, offers: { $elemMatch: { _id: offer, helper: me, status: 'pending' } } },
     { $pull: { offers: { _id: offer } }, $inc: { offersCount: -1 } },
-    { new: true },
+    { returnDocument: 'after' },
   )
   if (!updated) {
     const current = await HelpRequest.findOne({ _id: id }).select('offers').lean()
@@ -317,6 +315,7 @@ export async function reopenRequest(me: Id, id: string) {
       $set: {
         status: 'open',
         'offers.$[accepted].status': 'declined',
+        'offers.$[accepted].released': true,
         'offers.$[declined].status': 'pending',
       },
       $unset: { acceptedHelper: 1 },
@@ -326,7 +325,10 @@ export async function reopenRequest(me: Id, id: string) {
       conflict: 'Só se pode reabrir um pedido em curso',
     },
     {
-      arrayFilters: [{ 'accepted.status': 'accepted' }, { 'declined.status': 'declined' }],
+      arrayFilters: [
+        { 'accepted.status': 'accepted' },
+        { 'declined.status': 'declined', 'declined.released': { $ne: true } },
+      ],
     },
   )
   return getRequest(id)
