@@ -48,17 +48,25 @@ export async function notify(recipients: Id[], type: NotificationType, request: 
   }
 }
 
-/** Avisa quem tem a UC nas competências de que há um pedido novo (#26). */
+/**
+ * Avisa quem tem a UC nas competências de que há um pedido novo (#26).
+ * É chamada sem await, por isso nunca pode rejeitar: uma promessa rejeitada sem tratamento
+ * termina o processo da API.
+ */
 export async function notifyNewRequest(request: Id, uc: Id, author: Id) {
-  const helpers = await User.find({ skills: uc, _id: { $ne: author } })
-    .select('_id')
-    .lean()
-  await notify(
-    helpers.map((h) => h._id),
-    'new_request',
-    request,
-    author,
-  )
+  try {
+    const helpers = await User.find({ skills: uc, _id: { $ne: author } })
+      .select('_id')
+      .lean()
+    await notify(
+      helpers.map((h) => h._id),
+      'new_request',
+      request,
+      author,
+    )
+  } catch (err) {
+    console.error('Erro ao avisar quem domina a UC:', err)
+  }
 }
 
 export async function listNotifications(

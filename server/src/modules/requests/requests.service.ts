@@ -1,6 +1,8 @@
 import { Types, type QueryFilter, type UpdateQuery } from 'mongoose'
 import { HttpError } from '../../lib/http-error.js'
 import { Uc } from '../courses/uc.model.js'
+import { Message } from '../messages/message.model.js'
+import { Notification } from '../notifications/notification.model.js'
 import { notify, notifyNewRequest } from '../notifications/notifications.service.js'
 import { emitToAll, emitToUsers, removeUserFromRequest } from '../../realtime/io.js'
 import {
@@ -192,6 +194,8 @@ export async function deleteRequest(me: Id, id: string) {
       conflict: 'Só se pode apagar um pedido enquanto está aberto',
     })
   }
+  // Um pedido reaberto já pode ter mensagens e notificações: não ficam órfãs.
+  await Promise.all([Message.deleteMany({ request: id }), Notification.deleteMany({ request: id })])
 }
 
 // ---------------------------------------------------------------------------------------------
