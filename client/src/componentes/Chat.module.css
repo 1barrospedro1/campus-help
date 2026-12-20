@@ -1,0 +1,129 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  overflow: hidden;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 22rem;
+  max-height: 55vh;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.nota {
+  margin: auto;
+  color: var(--cor-texto-suave);
+}
+
+.anteriores {
+  align-self: center;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.minha,
+.outra {
+  max-width: 80%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--raio);
+}
+
+.minha {
+  align-self: flex-end;
+  background: var(--cor-escura);
+  color: #fff;
+}
+
+.outra {
+  align-self: flex-start;
+  background: var(--cor-fundo);
+}
+
+.autor {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hora {
+  display: block;
+  font-size: 0.75rem;
+  text-align: right;
+  opacity: 0.75;
+}
+
+.escrever {
+  min-height: 1.25rem;
+  margin: 0;
+  padding: 0 1rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+}
+
+.erro {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #fdecea;
+  color: #8f1d14;
+  font-size: 0.875rem;
+}
+
+.fechado {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.formulario {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.caixa {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  font: inherit;
+  resize: none;
+}
+
+.enviar {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: var(--raio);
+  background: var(--cor-destaque);
+  color: var(--cor-escura);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.enviar:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
