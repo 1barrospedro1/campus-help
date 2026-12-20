@@ -26,6 +26,13 @@ export function guardarToken(token: string | null): void {
   }
 }
 
+// O que fazer quando a API recusa o token (expirou ou a conta já não existe). Quem define é o
+// FornecedorAutenticacao, que termina a sessão; a RotaProtegida manda depois para o login.
+let aoExpirar: () => void = () => {}
+export function definirAoExpirar(funcao: () => void): void {
+  aoExpirar = funcao
+}
+
 // Um problema num campo, nos erros de validação (ex.: { caminho: 'body.email', mensagem: '...' }).
 export type DetalheErro = { caminho: string; mensagem: string }
 
@@ -73,7 +80,11 @@ async function pedido<T>(metodo: Metodo, caminho: string, corpo?: unknown): Prom
   }
 
   const dados = await lerJson(resposta)
-  if (!resposta.ok) throw erroDaResposta(dados, resposta.status)
+  if (!resposta.ok) {
+    // Só se o token recusado ainda for o atual: a resposta pode ser de uma sessão anterior.
+    if (resposta.status === 401 && token && token === lerToken()) aoExpirar()
+    throw erroDaResposta(dados, resposta.status)
+  }
   return dados as T
 }
 

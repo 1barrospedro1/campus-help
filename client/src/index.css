@@ -11,6 +11,7 @@
   --cor-texto: #1e2a3a;
   --cor-texto-suave: #5b6573;
   --cor-borda: #e2ddd3;
+  --cor-erro: #b3261e;
 
   --raio: 8px;
   --largura-max: 64rem;
@@ -39,4 +40,9 @@ main {
 
 a {
   color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cor-destaque);
+  outline-offset: 2px;
 }
