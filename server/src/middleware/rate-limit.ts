@@ -1,14 +1,7 @@
 import { rateLimit } from 'express-rate-limit'
 import { env } from '../config/env.js'
 
-/**
- * Limite de pedidos para as rotas de autenticação (registo, login, reenvio do email),
- * contra tentativas de adivinhar passwords e abuso do envio de emails.
- * Aplicar em cada rota de auth (issues #9, #10 e #11):
- *
- *   router.post('/login', authLimiter, validate({ body: loginSchema }), login)
- */
-export const authLimiter = rateLimit({
+const options = {
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-8',
@@ -21,4 +14,13 @@ export const authLimiter = rateLimit({
       message: 'Demasiadas tentativas. Tenta outra vez daqui a alguns minutos.',
     },
   },
-})
+} as const
+
+/** Limite para o registo e o reenvio do email, contra o abuso do envio de emails. */
+export const authLimiter = rateLimit(options)
+
+/**
+ * Limite para o login, contra tentativas de adivinhar passwords. Só contam as falhadas: na escola
+ * muita gente partilha o mesmo IP, e os logins certos não podem bloquear os outros.
+ */
+export const loginLimiter = rateLimit({ ...options, skipSuccessfulRequests: true })

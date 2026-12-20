@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { idParams } from '../../lib/zod.js'
-import { currentUserId, requireAuth } from '../../middleware/auth.js'
+import { currentUserId, requireAuth, requireVerified } from '../../middleware/auth.js'
 import { validate } from '../../middleware/validate.js'
 import { getUc, listCourses, listUcsOfCourse, suggestTopic } from './courses.service.js'
 
@@ -27,6 +27,7 @@ const topicBody = z.object({ name: z.string().trim().min(2).max(60) })
 ucsRouter.post(
   '/:id/topics',
   requireAuth,
+  requireVerified,
   validate({ params: idParams, body: topicBody }),
   async (req, res) => {
     const topic = await suggestTopic(req.params.id as string, req.body.name, currentUserId(req))
