@@ -1,0 +1,39 @@
+.cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+}
+
+.cartao:hover {
+  border-color: var(--cor-escura);
+}
+
+.topo {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ligacao {
+  text-decoration: none;
+}
+
+/* Estica a ligação por cima do cartão, para se poder clicar em qualquer sítio. */
+.ligacao::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
