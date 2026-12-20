@@ -1,8 +1,30 @@
-/* Estilos mínimos. A abordagem de estilos da aplicação é decidida no issue #18. */
+/* Estilos globais: cores, letra e regras base. Os estilos de cada componente
+   ficam num ficheiro .module.css ao lado dele (CSS Modules). */
+
+/* Cores do pitch, num sítio só. Os componentes usam sempre estas variáveis. */
 :root {
+  --cor-escura: #1e2a3a;
+  --cor-destaque: #e8772e;
+  --cor-destaque-hover: #d0661f;
+  --cor-fundo: #f7f4ee;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1e2a3a;
+  --cor-texto-suave: #5b6573;
+  --cor-borda: #e2ddd3;
+
+  --raio: 8px;
+  --largura-max: 64rem;
+
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
-  color-scheme: light dark;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -10,7 +32,11 @@ body {
 }
 
 main {
-  max-width: 40rem;
+  max-width: var(--largura-max);
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem;
+}
+
+a {
+  color: inherit;
 }
