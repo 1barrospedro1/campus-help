@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { idParams, objectId } from '../../lib/zod.js'
-import { currentUserId, requireAuth } from '../../middleware/auth.js'
+import { currentUserId, requireAuth, requireVerified } from '../../middleware/auth.js'
 import { validate } from '../../middleware/validate.js'
 import { RATING_VALUES, REQUEST_STATUS } from './help-request.model.js'
 import {
@@ -65,7 +65,7 @@ const id = (req: { params: Record<string, unknown> }) => req.params.id as string
 const offerId = (req: { params: Record<string, unknown> }) => req.params.offerId as string
 
 // #14: criar, listar, ver, editar, apagar
-requestsRouter.post('/', validate({ body: createBody }), async (req, res) => {
+requestsRouter.post('/', requireVerified, validate({ body: createBody }), async (req, res) => {
   res.status(201).json(await createRequest(currentUserId(req), req.body))
 })
 
@@ -89,6 +89,7 @@ requestsRouter.delete('/:id', validate({ params: idParams }), async (req, res) =
 // #15: ofertas
 requestsRouter.post(
   '/:id/offers',
+  requireVerified,
   validate({
     params: idParams,
     body: z.object({ message: z.string().trim().max(500).optional() }),

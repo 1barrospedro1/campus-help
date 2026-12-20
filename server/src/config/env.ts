@@ -16,22 +16,34 @@ const optional = z
   .transform((v) => (v === '' ? undefined : v))
   .optional()
 
-const schema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.coerce.number().int().positive().default(3000),
-  MONGODB_URI: optional,
-  JWT_SECRET: optional,
-  // Uma ou várias origens separadas por vírgulas (ex.: produção + pré-visualizações da Vercel).
-  CLIENT_URL: z
-    .string()
-    .default('http://localhost:5173')
-    .transform((v) =>
-      v
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-    ),
-})
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    PORT: z.coerce.number().int().positive().default(3000),
+    MONGODB_URI: optional,
+    JWT_SECRET: optional,
+    // Envio de emails (#10). Sem estas duas não se enviam emails (ver lib/email.ts).
+    BREVO_API_KEY: optional,
+    EMAIL_FROM: optional,
+    // Uma ou várias origens separadas por vírgulas (ex.: produção + pré-visualizações da Vercel).
+    CLIENT_URL: z
+      .string()
+      .default('http://localhost:5173')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ),
+  })
+  // Em produção, uma variável esquecida tem de impedir o arranque em vez de aparecer mais tarde.
+  .superRefine((v, ctx) => {
+    if (v.NODE_ENV !== 'production') return
+    for (const name of ['MONGODB_URI', 'JWT_SECRET'] as const) {
+      if (!v[name])
+        ctx.addIssue({ code: 'custom', path: [name], message: 'obrigatória em produção' })
+    }
+  })
 
 const parsed = schema.safeParse(process.env)
 

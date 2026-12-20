@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { authRouter } from './modules/auth/auth.routes.js'
 import { coursesRouter, ucsRouter } from './modules/courses/courses.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { archiveRouter } from './modules/requests/archive.routes.js'
@@ -15,6 +16,7 @@ import { usersRouter } from './modules/users/users.routes.js'
 export const apiRouter = Router()
 
 apiRouter.use('/health', healthRouter)
+apiRouter.use('/auth', authRouter)
 apiRouter.use('/courses', coursesRouter)
 apiRouter.use('/ucs', ucsRouter)
 // Antes de /requests: o router de pedidos não conhece /:id/messages.
