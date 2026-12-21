@@ -159,7 +159,8 @@ function ChatDoPedido({ pedidoId, soLeitura }: Required<Props>) {
     try {
       const enviada = await api.post<Mensagem>(`/requests/${pedidoId}/messages`, { text: limpo })
       setMensagens((atuais) => juntar(atuais, [enviada]))
-      setTexto('')
+      // Só limpa se o texto não mudou: pode-se ter continuado a escrever durante o envio.
+      setTexto((atual) => (atual === texto ? '' : atual))
       setErro(null)
     } catch (e) {
       // O texto fica na caixa, para se poder tentar outra vez.
