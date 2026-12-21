@@ -43,6 +43,15 @@ const schema = z
       if (!v[name])
         ctx.addIssue({ code: 'custom', path: [name], message: 'obrigatória em produção' })
     }
+    // Um segredo curto pode ser adivinhado por força bruta, e quem o souber assina tokens de
+    // qualquer conta. Gerar com: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+    if (v.JWT_SECRET && v.JWT_SECRET.length < 32) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_SECRET'],
+        message: 'tem de ter pelo menos 32 caracteres em produção',
+      })
+    }
   })
 
 const parsed = schema.safeParse(process.env)

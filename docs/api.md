@@ -124,10 +124,16 @@ convertidos (ex.: `?page=2` passa a número) e com os valores por defeito.
 - O JWT dura 7 dias, vai no cabeçalho `Authorization: Bearer` e fica no `localStorage` do cliente. É
   mais simples do que um cookie `httpOnly` com o frontend e a API em domínios diferentes, mas um
   script malicioso na página conseguiria lê-lo. O React escapa todo o texto dos utilizadores.
+- O `requireAuth` e a ligação Socket.IO confirmam, em cada pedido, que a conta do token ainda
+  existe: o token de uma conta apagada deixa de servir logo, sem esperar os 7 dias. Só se aceitam
+  tokens assinados com HS256.
+- Em produção, a API não arranca sem `JWT_SECRET` ou com um segredo de menos de 32 caracteres.
 - Sem o email confirmado, a conta entra e lê, mas publicar um pedido, uma oferta ou um tema dá 403
   `EMAIL_NOT_VERIFIED` (`requireVerified`).
 - O email sai pelo Brevo (`BREVO_API_KEY` e `EMAIL_FROM`). Sem essas variáveis `emailSent` é `false`
   e, fora de produção, o link aparece no terminal da API.
+- Nunca se envia email para as contas de demonstração (`isDemo`, #30): os endereços
+  `demo.*@ipvc.pt` não existem.
 
 ## `GET /api/health`
 

@@ -3,7 +3,7 @@ import { Types } from 'mongoose'
 import { Server, type Socket } from 'socket.io'
 import { env } from '../config/env.js'
 import { HttpError } from '../lib/http-error.js'
-import { verifyToken } from '../middleware/auth.js'
+import { authenticate } from '../middleware/auth.js'
 import { messageTextSchema } from '../modules/messages/messages.routes.js'
 import { chatAccess, sendMessage } from '../modules/messages/messages.service.js'
 import { requestRoom, setIo, userRoom } from './io.js'
@@ -60,15 +60,20 @@ export function initRealtime(httpServer: HttpServer) {
     serveClient: false,
   })
 
+  // A mesma verificação do requireAuth: token válido e de uma conta que ainda existe.
   io.use((socket, next) => {
     const token = (socket.handshake.auth as { token?: unknown })?.token
-    try {
-      if (typeof token !== 'string') throw new Error('sem token')
-      socket.data.userId = verifyToken(token)
-      next()
-    } catch {
-      next(new Error('UNAUTHORIZED'))
-    }
+    if (typeof token !== 'string') return next(new Error('UNAUTHORIZED'))
+    authenticate(token)
+      .then((user) => {
+        if (!user) return next(new Error('UNAUTHORIZED'))
+        socket.data.userId = user.id
+        next()
+      })
+      .catch((err: unknown) => {
+        console.error('Erro ao autenticar a ligação Socket.IO:', err)
+        next(new Error('INTERNAL_ERROR'))
+      })
   })
 
   io.on('connection', (socket) => {

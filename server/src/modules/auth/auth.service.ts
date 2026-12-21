@@ -112,6 +112,9 @@ export async function resendVerification(me: Types.ObjectId) {
   const user = await User.findById(me)
   if (!user) throw HttpError.unauthorized()
   if (user.emailVerified) throw HttpError.conflict('O teu email já está confirmado')
+  // As contas de demonstração (#30) usam emails do domínio do IPVC que não existem: nunca se envia
+  // nada para elas. Já vêm confirmadas, por isso isto só protege contra uma conta alterada à mão.
+  if (user.isDemo) return { emailSent: false }
   const { token, stored } = newVerificationToken()
   await User.updateOne({ _id: me }, { $set: { verificationToken: stored } })
   return { emailSent: await sendVerificationEmail(user.email, user.name, token) }
