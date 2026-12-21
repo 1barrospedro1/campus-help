@@ -6,7 +6,7 @@ import BotaoConfirmar from '../componentes/BotaoConfirmar.tsx'
 import Campo from '../componentes/Campo.tsx'
 import Chat from '../componentes/Chat.tsx'
 import EtiquetaEstado from '../componentes/EtiquetaEstado.tsx'
-import { errosDoFormulario, idValido, SEM_ERROS, textoDoErro } from '../erros.ts'
+import { errosDoFormulario, errosDoPedido, idValido, SEM_ERROS, textoDoErro } from '../erros.ts'
 import comum from '../estilos/comum.module.css'
 import { haQuantoTempo } from '../tempo.ts'
 import { usarSocket } from '../tempoReal.ts'
@@ -171,6 +171,9 @@ function FormularioEditar({ pedido, fechar }: { pedido: DetalhePedido; fechar: (
 
   async function submeter(evento: FormEvent) {
     evento.preventDefault()
+    const campos = errosDoPedido(titulo, descricao)
+    setErros({ campos })
+    if (Object.keys(campos).length > 0) return
     setOcupado(true)
     try {
       await api.patch(`/requests/${pedido.id}`, { title: titulo, description: descricao })

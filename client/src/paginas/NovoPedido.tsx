@@ -4,7 +4,13 @@ import { api } from '../api.ts'
 import { useAutenticacao } from '../autenticacao/contexto.ts'
 import Campo from '../componentes/Campo.tsx'
 import OpcoesUcs from '../componentes/OpcoesUcs.tsx'
-import { errosDoFormulario, SEM_ERROS, textoDoErro, type ErrosFormulario } from '../erros.ts'
+import {
+  errosDoFormulario,
+  errosDoPedido,
+  SEM_ERROS,
+  textoDoErro,
+  type ErrosFormulario,
+} from '../erros.ts'
 import comum from '../estilos/comum.module.css'
 import type { DetalhePedido, ItemArquivo, Pagina, Tema } from '../tipos.ts'
 import { useCatalogo } from '../useCatalogo.ts'
@@ -60,10 +66,8 @@ function NovoPedido() {
   const temas = ucEscolhida?.topics ?? []
 
   function validar(): ErrosFormulario | null {
-    const campos: Record<string, string> = {}
+    const campos = errosDoPedido(titulo, descricao)
     if (!uc) campos.uc = 'Escolhe a UC'
-    if (titulo.trim().length < 5) campos.title = 'Escreve um título com pelo menos 5 caracteres'
-    if (!descricao.trim()) campos.description = 'Explica a tua dúvida'
     return Object.keys(campos).length > 0 ? { campos } : null
   }
 
