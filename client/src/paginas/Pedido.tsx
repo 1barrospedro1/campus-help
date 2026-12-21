@@ -459,7 +459,7 @@ function PaginaPedido({ id }: { id: string }) {
           <FormularioResolver {...acao} />
           <BotaoConfirmar
             texto="Reabrir pedido"
-            pergunta="Deixar esta ajuda e escolher outra pessoa?"
+            pergunta="Deixar esta ajuda e escolher outra pessoa? Quem vier a seguir vai ver as mensagens deste chat."
             ocupado={ocupado}
             aoConfirmar={() => void fazer(() => api.post(`/requests/${id}/reopen`))}
           />
