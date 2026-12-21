@@ -189,7 +189,7 @@ function Feed() {
             A carregar pedidos…
           </p>
         )}
-        {dados && dados.items.length === 0 && (
+        {dados && dados.total === 0 && (
           <div className={comum.cartao}>
             <p className={comum.texto}>
               {comFiltros ? 'Nenhum pedido com estes filtros.' : 'Ainda não há pedidos.'}

@@ -128,7 +128,7 @@ function ListaPedidos({ titulo, filtro, vazio }: ListaProps) {
         </p>
       )}
       {!dados && !erro && <p className={comum.nota}>A carregar…</p>}
-      {dados?.items.length === 0 && <p className={comum.nota}>{vazio}</p>}
+      {dados?.total === 0 && <p className={comum.nota}>{vazio}</p>}
       <ul className={comum.lista}>
         {dados?.items.map((p) => (
           <CartaoPedido key={p.id} pedido={p} />
