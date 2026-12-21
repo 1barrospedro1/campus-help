@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api } from '../api.ts'
 import { useAutenticacao } from '../autenticacao/contexto.ts'
 import BotaoConfirmar from '../componentes/BotaoConfirmar.tsx'
@@ -275,6 +275,9 @@ function CartaoOferta({ oferta, podeAceitar, minha, pedidoId, fazer, ocupado }: 
 function PaginaPedido({ id }: { id: string }) {
   const { utilizador } = useAutenticacao()
   const navegar = useNavigate()
+  // Quem veio do feed volta aos mesmos filtros e à mesma página.
+  const estado = useLocation().state as { filtros?: string } | null
+  const feed = estado?.filtros ? `/?${estado.filtros}` : '/'
   const { dados: pedido, erro, recarregar } = useDados<DetalhePedido>(`/requests/${id}`)
   const [erroAcao, setErroAcao] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
@@ -316,7 +319,7 @@ function PaginaPedido({ id }: { id: string }) {
     setOcupado(true)
     try {
       await api.delete(`/requests/${id}`)
-      void navegar('/', { replace: true })
+      void navegar(feed, { replace: true })
     } catch (e) {
       setErroAcao(textoDoErro(e))
       setOcupado(false)
@@ -335,7 +338,7 @@ function PaginaPedido({ id }: { id: string }) {
             A carregar o pedido…
           </p>
         )}
-        <Link to="/">Voltar aos pedidos</Link>
+        <Link to={feed}>Voltar aos pedidos</Link>
       </main>
     )
   }
@@ -352,7 +355,7 @@ function PaginaPedido({ id }: { id: string }) {
   return (
     <main className={comum.pilha}>
       <title>{`${pedido.title} · Campus Help`}</title>
-      <Link to="/">‹ Voltar aos pedidos</Link>
+      <Link to={feed}>‹ Voltar aos pedidos</Link>
 
       {(erroAcao ?? erro) && (
         <p className={comum.erro} role="alert">

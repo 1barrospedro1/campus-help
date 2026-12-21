@@ -199,7 +199,7 @@ function Feed() {
         )}
         <ul className={comum.lista}>
           {dados?.items.map((p) => (
-            <CartaoPedido key={p.id} pedido={p} />
+            <CartaoPedido key={p.id} pedido={p} filtros={parametros.toString()} />
           ))}
         </ul>
         {dados && <Paginacao pagina={dados.page} paginas={dados.pages} mudar={mudarPagina} />}

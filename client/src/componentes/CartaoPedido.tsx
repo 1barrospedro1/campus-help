@@ -7,13 +7,16 @@ import EtiquetaEstado from './EtiquetaEstado.tsx'
 
 const ofertas = (n: number) => (n === 0 ? 'sem ofertas' : n === 1 ? '1 oferta' : `${n} ofertas`)
 
+// `filtros`: os do feed (ex.: "uc=...&page=2"), para a página do pedido saber voltar a eles.
+type Props = { pedido: ResumoPedido; filtros?: string }
+
 // Um pedido numa lista (wireframe 1): UC, idade e número de ofertas. O cartão todo é clicável.
-function CartaoPedido({ pedido }: { pedido: ResumoPedido }) {
+function CartaoPedido({ pedido, filtros }: Props) {
   return (
     <li className={styles.cartao}>
       <div className={styles.topo}>
         <h2 className={styles.titulo}>
-          <Link to={`/pedidos/${pedido.id}`} className={styles.ligacao}>
+          <Link to={`/pedidos/${pedido.id}`} state={{ filtros }} className={styles.ligacao}>
             {pedido.title}
           </Link>
         </h2>
