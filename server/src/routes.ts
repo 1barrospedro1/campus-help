@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { coursesRouter, ucsRouter } from './modules/courses/courses.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { requestsRouter } from './modules/requests/requests.routes.js'
+import { usersRouter } from './modules/users/users.routes.js'
 
 /**
  * Todas as rotas da API, montadas em /api.
@@ -14,3 +15,4 @@ apiRouter.use('/health', healthRouter)
 apiRouter.use('/courses', coursesRouter)
 apiRouter.use('/ucs', ucsRouter)
 apiRouter.use('/requests', requestsRouter)
+apiRouter.use('/users', usersRouter)
