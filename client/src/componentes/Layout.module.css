@@ -6,13 +6,13 @@
   color: #fff;
 }
 
-/* No telemóvel: logótipo e botões na 1.ª linha, pesquisa a toda a largura na 2.ª. */
+/* No telemóvel: logótipo, sino, perfil e sair na 1.ª linha; pesquisa e pedir ajuda na 2.ª. */
 .conteudo {
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
     'logo acoes'
-    'pesquisa pesquisa';
+    'pesquisa pedir';
   gap: 0.75rem;
   align-items: center;
   max-width: var(--largura-max);
@@ -25,6 +25,7 @@
   font-weight: 700;
   font-size: 1.125rem;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .formulario {
@@ -37,6 +38,7 @@
   border: none;
   border-radius: var(--raio);
   font: inherit;
+  text-overflow: ellipsis;
 }
 
 .acoes {
@@ -44,9 +46,11 @@
   display: flex;
   gap: 0.75rem;
   align-items: center;
+  justify-content: end;
 }
 
 .botaoPedir {
+  grid-area: pedir;
   padding: 0.5rem 0.875rem;
   border-radius: var(--raio);
   background: var(--cor-destaque);
@@ -80,8 +84,8 @@
 /* A partir de 48rem (tablet e PC): tudo numa só linha, pesquisa ao centro. */
 @media (min-width: 48rem) {
   .conteudo {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 'logo pesquisa acoes';
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: 'logo pesquisa pedir acoes';
     gap: 1.5rem;
   }
 }

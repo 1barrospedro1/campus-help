@@ -45,10 +45,11 @@ function Layout() {
             />
           </form>
 
+          <Link to="/pedidos/novo" className={styles.botaoPedir}>
+            + Pedir ajuda
+          </Link>
+
           <nav className={styles.acoes}>
-            <Link to="/pedidos/novo" className={styles.botaoPedir}>
-              + Pedir ajuda
-            </Link>
             <SinoNotificacoes />
             <Link to="/perfil" className={styles.perfil}>
               Perfil
