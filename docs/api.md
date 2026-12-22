@@ -48,20 +48,22 @@ Todas as respostas de erro têm o mesmo formato:
 { "error": { "code": "VALIDATION_ERROR", "message": "Dados inválidos", "details": [...] } }
 ```
 
-| Código              | HTTP | Quando                                                  |
-| ------------------- | ---- | ------------------------------------------------------- |
-| `VALIDATION_ERROR`  | 400  | body, params ou query não passam no schema zod/Mongoose |
-| `INVALID_JSON`      | 400  | o corpo não é JSON válido                               |
-| `INVALID_ID`        | 400  | id mal formado (ex.: ObjectId inválido)                 |
-| `BAD_REQUEST`       | 400  | `HttpError.badRequest()`                                |
-| `UNAUTHORIZED`      | 401  | `HttpError.unauthorized()`                              |
-| `FORBIDDEN`         | 403  | `HttpError.forbidden()`                                 |
-| `NOT_FOUND`         | 404  | `HttpError.notFound()` ou rota inexistente              |
-| `CONFLICT`          | 409  | `HttpError.conflict()` (ex.: o estado do pedido mudou)  |
-| `DUPLICATE`         | 409  | índice único violado (ex.: email já registado)          |
-| `PAYLOAD_TOO_LARGE` | 413  | corpo com mais de 100 KB                                |
-| `TOO_MANY_REQUESTS` | 429  | limite das rotas de autenticação (20 em 15 minutos)     |
-| `INTERNAL_ERROR`    | 500  | qualquer outro erro; o detalhe só aparece no log        |
+| Código               | HTTP | Quando                                                  |
+| -------------------- | ---- | ------------------------------------------------------- |
+| `VALIDATION_ERROR`   | 400  | body, params ou query não passam no schema zod/Mongoose |
+| `INVALID_JSON`       | 400  | o corpo não é JSON válido                               |
+| `INVALID_ID`         | 400  | id mal formado (ex.: ObjectId inválido)                 |
+| `BAD_REQUEST`        | 400  | `HttpError.badRequest()`                                |
+| `UNAUTHORIZED`       | 401  | `HttpError.unauthorized()`                              |
+| `FORBIDDEN`          | 403  | `HttpError.forbidden()`                                 |
+| `NOT_FOUND`          | 404  | `HttpError.notFound()` ou rota inexistente              |
+| `CONFLICT`           | 409  | `HttpError.conflict()` (ex.: o estado do pedido mudou)  |
+| `EMAIL_NOT_VERIFIED` | 403  | publicar sem ter o email confirmado                     |
+| `INVALID_TOKEN`      | 400  | link de confirmação inválido ou fora do prazo           |
+| `DUPLICATE`          | 409  | índice único violado (ex.: email já registado)          |
+| `PAYLOAD_TOO_LARGE`  | 413  | corpo com mais de 100 KB                                |
+| `TOO_MANY_REQUESTS`  | 429  | limite das rotas de autenticação (20 em 15 minutos)     |
+| `INTERNAL_ERROR`     | 500  | qualquer outro erro; o detalhe só aparece no log        |
 
 Nos `VALIDATION_ERROR` e nos `DUPLICATE`, `details` é sempre uma lista de `{ path, message }`,
 com o caminho do campo (`body.title`, `params.id`, `query.page`) e a mensagem em português, para
@@ -101,10 +103,37 @@ convertidos (ex.: `?page=2` passa a número) e com os valores por defeito.
 - **helmet**: cabeçalhos de segurança HTTP. Ao montar o Swagger UI (#17) pode ser preciso
   ajustar a Content-Security-Policy nessa rota.
 - **CORS**: só aceita as origens em `CLIENT_URL` (várias separadas por vírgulas).
-- **Limite de pedidos**: `authLimiter` em cada rota de autenticação (#9, #10, #11).
+- **Limite de pedidos**: `authLimiter` no registo e no reenvio do email; `loginLimiter` no login, que
+  só conta as tentativas falhadas.
 - **Corpo JSON** limitado a 100 KB.
 - Em produção, `trust proxy` está ligado, para o limite de pedidos ver o IP real atrás do proxy
   do Render.
+
+## Autenticação
+
+| Método | Rota                            | Auth | O que faz                                                                                 |
+| ------ | ------------------------------- | ---- | ----------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`            | —    | `{ name, email, password, course, year }` → 201 `{ token, user, emailSent }`              |
+| POST   | `/api/auth/login`               | —    | `{ email, password }` → `{ token, user }`; 401 se o email ou a password estiverem errados |
+| GET    | `/api/auth/me`                  | sim  | `{ id, name, email, emailVerified, course, year }`                                        |
+| GET    | `/api/auth/verify?token=...`    | —    | confirma o email; 400 `INVALID_TOKEN` se o link não for válido ou tiver mais de 24 horas  |
+| POST   | `/api/auth/resend-verification` | sim  | envia outro link (o anterior deixa de funcionar) → `{ emailSent }`                        |
+
+- Só se aceitam emails `@ipvc.pt` e subdomínios. As passwords têm no mínimo 8 caracteres e ficam em
+  bcrypt (custo 10).
+- O JWT dura 7 dias, vai no cabeçalho `Authorization: Bearer` e fica no `localStorage` do cliente. É
+  mais simples do que um cookie `httpOnly` com o frontend e a API em domínios diferentes, mas um
+  script malicioso na página conseguiria lê-lo. O React escapa todo o texto dos utilizadores.
+- O `requireAuth` e a ligação Socket.IO confirmam, em cada pedido, que a conta do token ainda
+  existe: o token de uma conta apagada deixa de servir logo, sem esperar os 7 dias. Só se aceitam
+  tokens assinados com HS256.
+- Em produção, a API não arranca sem `JWT_SECRET` ou com um segredo de menos de 32 caracteres.
+- Sem o email confirmado, a conta entra e lê, mas publicar um pedido, uma oferta ou um tema dá 403
+  `EMAIL_NOT_VERIFIED` (`requireVerified`).
+- O email sai pelo Brevo (`BREVO_API_KEY` e `EMAIL_FROM`). Sem essas variáveis `emailSent` é `false`
+  e, fora de produção, o link aparece no terminal da API.
+- Nunca se envia email para as contas de demonstração (`isDemo`, #30): os endereços
+  `demo.*@ipvc.pt` não existem.
 
 ## `GET /api/health`
 

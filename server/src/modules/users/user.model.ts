@@ -40,6 +40,8 @@ const userSchema = new Schema(
 )
 
 userSchema.index({ skills: 1 })
+// Procurar a conta pelo token do link de confirmação (#10).
+userSchema.index({ 'verificationToken.hash': 1 }, { sparse: true })
 
 export type UserDoc = InferSchemaType<typeof userSchema>
 export const User = model('User', userSchema)
