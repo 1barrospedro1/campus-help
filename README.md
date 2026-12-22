@@ -74,11 +74,43 @@ campus-help/
 └── docs/     documentação do projeto
 ```
 
-## Organização do trabalho
+## Como contribuir
 
-- O trabalho está planeado nos **issues** e no **GitHub Project** do repositório, agrupado por milestones (M1 a M4).
-- Cada funcionalidade é desenvolvida num branch próprio (`feat/...`, `fix/...`, `docs/...`) e integrada na `main` por Pull Request.
-- Cada PR referencia o issue que resolve (`Closes #N`).
+O trabalho está planeado nos **issues** e no **GitHub Project**, agrupado por milestones (M1 a M4).
+
+1. **Escolher um issue** atribuído a ti. Se for de outra pessoa, combina antes com ela.
+2. **Criar um branch** a partir da `main` atualizada, com o número do issue:
+
+   ```bash
+   git switch main && git pull && npm install
+   git switch -c feat/20-feed
+   ```
+
+   | Prefixo  | Para quê                                 |
+   | -------- | ---------------------------------------- |
+   | `feat/`  | funcionalidade nova                      |
+   | `fix/`   | correção                                 |
+   | `docs/`  | documentação                             |
+   | `chore/` | configuração, dependências e ferramentas |
+
+3. **Fazer commits pequenos**, com a mensagem em português: a área, o que muda e o issue. Exemplo:
+   `Arquivo: filtro por tema (#27)`.
+4. **Verificar antes do push:** `npm run lint`, `npm run typecheck`, `npm run format:check` e
+   `npm run build`. O `npm run format` corrige a formatação.
+5. **Abrir um Pull Request** para a `main`, preencher o modelo e pedir revisão. `Closes #N` fecha o issue
+   quando o PR entra; `Refs #N` deixa-o aberto.
+6. **Integrar** com _Create a merge commit_, depois de pelo menos uma aprovação. Quem integra é o autor
+   do PR, salvo se combinarem outra coisa.
+
+### Regras
+
+- **A `main` está protegida:** só se entra por PR, com a aprovação de outra pessoa. Não aceita push direto.
+- **PRs em cadeia:** se outro PR usa o teu branch como base, muda a base desse PR para a `main` antes de
+  apagar o branch. Senão o GitHub fecha-o.
+- **Sem segredos:** o repositório é público. Passwords, chaves e o URI da base de dados ficam só no
+  `server/.env`, que o git ignora, e nunca em commits, issues ou PRs. O GitHub recusa um push que traga uma
+  chave conhecida: tira-a do commit em vez de forçar, e gera outra se já tiver saído do teu computador.
+- **Uso de IA:** regista-o em [`docs/uso-de-ia.md`](docs/uso-de-ia.md).
 
 ## Fases do projeto
 
