@@ -1,0 +1,38 @@
+# API no Render (issue #29). Ver docs/deploy.md.
+# O Render lê este ficheiro ao criar o Blueprint e em cada push para a main.
+services:
+  - type: web
+    name: campus-help-api
+    runtime: node
+    plan: free
+    region: frankfurt # a mesma do MongoDB Atlas; não se pode mudar depois de criar
+    branch: main
+    autoDeployTrigger: commit
+    # Com NODE_ENV=production o npm não instala as devDependencies, e o TypeScript é uma delas.
+    buildCommand: npm ci --include=dev && npm run build -w server
+    # node diretamente, sem npm, para o SIGTERM do Render chegar à API e ela fechar de forma limpa.
+    startCommand: node server/dist/index.js
+    healthCheckPath: /api/health
+    # Só volta a publicar quando muda algo que afeta a API.
+    buildFilter:
+      paths:
+        - server/**
+        - package.json
+        - package-lock.json
+        - tsconfig.base.json
+        - .node-version
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true # 256 bits aleatórios, gerados pelo Render
+      # sync: false → o valor é pedido no painel do Render e nunca fica no repositório.
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

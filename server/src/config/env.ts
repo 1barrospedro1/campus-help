@@ -32,7 +32,8 @@ const schema = z
       .transform((v) =>
         v
           .split(',')
-          .map((s) => s.trim())
+          // Sem barra final: o browser envia a origem sem ela, e com a barra o CORS recusava tudo.
+          .map((s) => s.trim().replace(/\/+$/, ''))
           .filter(Boolean),
       ),
   })
