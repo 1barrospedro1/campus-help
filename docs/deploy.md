@@ -32,9 +32,15 @@ mongodb+srv://campus-help-prod:<password>@<cluster>.mongodb.net/campus-help-prod
 
 ### 2. Brevo: envio de emails
 
-1. Criar conta em [brevo.com](https://www.brevo.com) (plano gratuito).
+1. Criar conta em [brevo.com](https://www.brevo.com) (plano gratuito, 300 emails por dia) e verificar o
+   número de telemóvel: o Brevo exige-o antes do primeiro envio.
 2. Em Senders, adicionar um remetente e confirmá-lo pelo email que o Brevo envia. É o `EMAIL_FROM`.
-3. Em SMTP & API → API Keys, gerar uma chave. É a `BREVO_API_KEY`.
+   Como é um Gmail, o Brevo troca o endereço por um `@...brevosend.com` e mantém o nome.
+3. Em SMTP & API → API Keys, gerar uma chave de acesso restrito, só com "E-mails transacionais" em
+   "Todos". É a `BREVO_API_KEY` (começa por `xkeysib-`). Expira na data escolhida ou após 90 dias sem
+   uso.
+4. Em Security → Authorized IPs, o bloqueio de IPs desconhecidos tem de estar desligado para as chaves
+   de API, porque o Render gratuito não tem IP fixo.
 
 Os emails saem pela API HTTP do Brevo e não por SMTP, porque o Render bloqueia as portas de SMTP no
 plano gratuito.
