@@ -90,7 +90,7 @@ Já sabemos destas, não é preciso reportá-las:
 - **O chat é só texto**, sem imagens nem ficheiros.
 - **Ao reabrir um pedido**, a pessoa seguinte vê as mensagens trocadas com a anterior. A app avisa antes.
 - **Não há moderação:** os temas sugeridos ficam logo visíveis e não há forma de denunciar conteúdo.
-- **Há um limite de tentativas:** 20 logins falhados, ou 20 registos, em 15 minutos a partir da mesma rede. Se aparecer "Demasiadas tentativas", usa outra rede ou espera.
+- **Há um limite de tentativas:** 20 logins falhados, ou 100 registos, em 15 minutos a partir da mesma rede. Se aparecer "Demasiadas tentativas", usa outra rede ou espera.
 
 Pontos e reputação, sessões de grupo e ligação ao My IPVC ou ao Moodle são ideias por validar e não estão na app.
 
