@@ -6,7 +6,7 @@ O percurso demora menos de 10 minutos. Não é preciso instalar nada nem criar c
 
 ## Antes de começar
 
-- **Endereço:** _a preencher depois do deploy (#29)_
+- **Endereço:** <https://campus-help-kappa.vercel.app>
 - **Se a primeira página demorar:** o servidor é gratuito e adormece quando ninguém o usa. O primeiro acesso pode demorar cerca de um minuto; se aparecer um erro, carrega em **Tentar outra vez**.
 - **São precisas duas janelas**, porque vais ser duas pessoas: uma normal (quem pede) e uma **anónima** (quem ajuda). Dois separadores da mesma janela não servem, porque partilham a sessão. Também podes usar o telemóvel como segunda janela.
 
