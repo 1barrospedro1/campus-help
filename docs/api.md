@@ -62,7 +62,7 @@ Todas as respostas de erro têm o mesmo formato:
 | `INVALID_TOKEN`      | 400  | link de confirmação inválido ou fora do prazo           |
 | `DUPLICATE`          | 409  | índice único violado (ex.: email já registado)          |
 | `PAYLOAD_TOO_LARGE`  | 413  | corpo com mais de 100 KB                                |
-| `TOO_MANY_REQUESTS`  | 429  | limite das rotas de autenticação (20 em 15 minutos)     |
+| `TOO_MANY_REQUESTS`  | 429  | limite das rotas de autenticação, por IP                |
 | `INTERNAL_ERROR`     | 500  | qualquer outro erro; o detalhe só aparece no log        |
 
 Nos `VALIDATION_ERROR` e nos `DUPLICATE`, `details` é sempre uma lista de `{ path, message }`,
@@ -103,8 +103,9 @@ convertidos (ex.: `?page=2` passa a número) e com os valores por defeito.
 - **helmet**: cabeçalhos de segurança HTTP. Ao montar o Swagger UI (#17) pode ser preciso
   ajustar a Content-Security-Policy nessa rota.
 - **CORS**: só aceita as origens em `CLIENT_URL` (várias separadas por vírgulas).
-- **Limite de pedidos**: `authLimiter` no registo e no reenvio do email; `loginLimiter` no login, que
-  só conta as tentativas falhadas.
+- **Limite de pedidos**, por IP e em 15 minutos: `authLimiter` no registo e no reenvio do email (100,
+  porque uma turma pode partilhar o mesmo IP); `loginLimiter` no login (20, e só contam as tentativas
+  falhadas).
 - **Corpo JSON** limitado a 100 KB.
 - Em produção, `trust proxy` está a 3, os proxies que o Render tem à frente da API, para o limite de
   pedidos ver o IP real de cada pessoa. Como confirmar o número: [`deploy.md`](deploy.md).

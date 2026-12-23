@@ -16,8 +16,12 @@ const options = {
   },
 } as const
 
-/** Limite para o registo e o reenvio do email, contra o abuso do envio de emails. */
-export const authLimiter = rateLimit(options)
+/**
+ * Limite para o registo e o reenvio do email, contra o abuso do envio de emails. É mais alto do que o
+ * do login porque uma turma na escola pode sair toda pelo mesmo IP e registar-se ao mesmo tempo. O
+ * plano gratuito do Brevo envia 300 emails por dia.
+ */
+export const authLimiter = rateLimit({ ...options, limit: 100 })
 
 /**
  * Limite para o login, contra tentativas de adivinhar passwords. Só contam as falhadas: na escola
