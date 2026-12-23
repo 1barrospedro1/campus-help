@@ -1,0 +1,6 @@
+{
+  // Verifica os tipos dos testes, que ficam fora do build (o tsconfig.json só inclui src/).
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": ".", "noEmit": true },
+  "include": ["src", "tests", "vitest.config.ts"]
+}

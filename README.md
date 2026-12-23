@@ -73,7 +73,7 @@ Abre http://localhost:5173. Em desenvolvimento, o Vite reencaminha `/api` para a
 | `npm run typecheck` | Verifica os tipos em todo o código        |
 | `npm run lint`      | ESLint em todo o código                   |
 | `npm run format`    | Formata o código com o Prettier           |
-| `npm run test`      | Testes (a partir do #31)                  |
+| `npm test`          | Testes da API (ver docs/api.md)           |
 | `npm start`         | Arranca a API compilada                   |
 
 ## Estado das funcionalidades
