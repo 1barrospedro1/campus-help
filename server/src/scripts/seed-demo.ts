@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import bcrypt from 'bcryptjs'
-import { Types } from 'mongoose'
+import mongoose, { Types } from 'mongoose'
 import { connectDatabase, disconnectDatabase } from '../config/db.js'
 import { env } from '../config/env.js'
 import { signToken } from '../middleware/auth.js'
@@ -339,6 +339,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1)
   }
   await connectDatabase(env.MONGODB_URI)
+  // A password de omissão está no código: em produção, qualquer pessoa entrava com estas contas.
+  if (!process.env.DEMO_PASSWORD && mongoose.connection.name.includes('prod')) {
+    console.error('Define DEMO_PASSWORD antes de correr o seed na base de dados de produção')
+    await disconnectDatabase()
+    process.exit(1)
+  }
   await Promise.all(
     [Course, Uc, User, HelpRequest, Message, Notification].map((m) => m.syncIndexes()),
   )
