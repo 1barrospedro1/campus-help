@@ -1,0 +1,163 @@
+/* Peças repetidas em várias páginas: cartões, botões, campos e mensagens. */
+
+.pilha {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+}
+
+/* Página estreita e centrada: login, registo e confirmação do email. */
+.estreita {
+  max-width: 28rem;
+  padding-top: 3rem;
+}
+
+.titulo,
+.subtitulo {
+  margin: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.titulo {
+  font-size: 1.5rem;
+}
+
+.subtitulo {
+  font-size: 1.125rem;
+}
+
+.texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.botao,
+.botaoSecundario {
+  padding: 0.5625rem 1rem;
+  border: 1px solid var(--cor-escura);
+  border-radius: var(--raio);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao {
+  background: var(--cor-escura);
+  color: #fff;
+}
+
+.botaoSecundario {
+  border-color: var(--cor-borda);
+  background: var(--cor-superficie);
+  color: inherit;
+}
+
+.botao:hover:not(:disabled) {
+  background: #2c3d54;
+}
+
+.botaoSecundario:hover:not(:disabled) {
+  border-color: var(--cor-escura);
+}
+
+.botao:disabled,
+.botaoSecundario:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.rotulo {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.entrada {
+  width: 100%;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid #b9b2a4;
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: inherit;
+  /* 1rem no mínimo: com letra mais pequena, o iPhone faz zoom ao tocar no campo. */
+  font: inherit;
+}
+
+textarea.entrada {
+  resize: vertical;
+}
+
+.entrada[aria-invalid='true'] {
+  border-color: var(--cor-erro);
+}
+
+.erroCampo {
+  color: var(--cor-erro);
+  font-size: 0.875rem;
+}
+
+.erro,
+.sucesso {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--raio);
+}
+
+.erro {
+  background: #fdecea;
+  color: var(--cor-erro);
+}
+
+.sucesso {
+  background: #e7f4ec;
+  color: #1d6b3f;
+}
+
+.etiqueta {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: #ece7dc;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

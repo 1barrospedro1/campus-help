@@ -1,0 +1,23 @@
+.etiqueta {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.open {
+  background: #fdeedd;
+  color: #8a3d08;
+}
+
+.in_progress {
+  background: #e3ecf8;
+  color: #1f4e8c;
+}
+
+.resolved {
+  background: #e7f4ec;
+  color: #1d6b3f;
+}

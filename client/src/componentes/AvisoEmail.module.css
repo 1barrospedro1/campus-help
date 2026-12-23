@@ -1,0 +1,27 @@
+.faixa {
+  border-bottom: 1px solid #edc9a8;
+  background: #fdeedd;
+}
+
+.conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
+}
+
+.botao {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

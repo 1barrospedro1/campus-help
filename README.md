@@ -32,7 +32,7 @@ Uma aplicação web onde os estudantes **pedem** e **oferecem** ajuda por curso,
 - Integração com a app My IPVC ou o Moodle
 - Reconhecimento formal de quem ajuda
 
-## Tecnologias (proposta inicial)
+## Tecnologias
 
 | Camada        | Escolha                                        | Porquê                                                                                |
 | ------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -41,7 +41,6 @@ Uma aplicação web onde os estudantes **pedem** e **oferecem** ajuda por curso,
 | Base de dados | MongoDB Atlas + Mongoose                       | Um pedido guarda ofertas e avaliação num só documento; índice de texto para o arquivo |
 | Autenticação  | JWT + bcrypt                                   | Só emails `@ipvc.pt`, confirmados por email                                           |
 | Deployment    | Vercel (frontend), Render (API), MongoDB Atlas |                                                                                       |
-| Documentação  | README + Swagger/OpenAPI                       |                                                                                       |
 
 ## Como correr localmente
 
@@ -50,8 +49,18 @@ Requisitos: Node.js 22 ou superior.
 ```bash
 npm install                          # instala o cliente e o servidor (npm workspaces)
 cp server/.env.example server/.env   # e preencher as variáveis
+npm run seed:demo -w server          # catálogo, contas e pedidos de demonstração
 npm run dev                          # arranca a API (porta 3000) e o frontend (porta 5173)
 ```
+
+No `server/.env` são precisos o `MONGODB_URI` e o `JWT_SECRET` (qualquer texto comprido). Para uma base de dados local, com Docker:
+
+```bash
+docker run -d --name campus-mongo -p 27017:27017 mongo:8
+# MONGODB_URI=mongodb://localhost:27017/campus-help
+```
+
+O seed escreve no terminal as contas de demonstração e a password.
 
 Abre http://localhost:5173. Em desenvolvimento, o Vite reencaminha `/api` para a API.
 
@@ -64,6 +73,36 @@ Abre http://localhost:5173. Em desenvolvimento, o Vite reencaminha `/api` para a
 | `npm run format`    | Formata o código com o Prettier           |
 | `npm run test`      | Testes (a partir do #31)                  |
 | `npm start`         | Arranca a API compilada                   |
+
+## Estado das funcionalidades
+
+| Funcionalidade                                                                    | Estado    |
+| --------------------------------------------------------------------------------- | --------- |
+| Contas com email do IPVC: registo, confirmação e login (#9, #10, #11, #19)        | Feito     |
+| Feed com filtros por curso, UC, tema e estado                                     | Feito     |
+| Criar, editar e apagar pedidos; sugerir temas                                     | Feito     |
+| Oferecer ajuda, aceitar, reabrir, resolver e avaliar                              | Feito     |
+| Chat em tempo real entre quem pede e quem ajuda                                   | Feito     |
+| Alertas em tempo real (pedido numa UC que se domina, ofertas, mudanças no pedido) | Feito     |
+| Arquivo pesquisável, com sugestões ao escrever um pedido novo                     | Feito     |
+| Perfil com competências, os meus pedidos e as minhas ajudas                       | Feito     |
+| Testes automáticos (#31)                                                          | Por fazer |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  B["Browser<br>React (Vercel)"] -- "REST /api, com JWT" --> A["Express (Render)"]
+  B <-- "Socket.IO: chat e alertas" --> A
+  A -- Mongoose --> M[("MongoDB Atlas")]
+  A -- "email de confirmação (#10)" --> E["Serviço de email"]
+```
+
+- **Toda a escrita passa pela API REST**, que valida os dados (zod) e as permissões. O Socket.IO só avisa os outros browsers do que mudou; se a ligação cair, a página volta a pedir os dados.
+- **O estado de um pedido** (`open` → `in_progress` → `resolved`) muda numa só operação atómica no MongoDB: dois cliques ao mesmo tempo não aceitam duas ofertas.
+- **Os filtros do feed estão no URL**, para se poder partilhar uma pesquisa e usar o botão de voltar.
+
+Mais detalhe em [`docs/`](docs/README.md): [API](docs/api.md), [modelo de dados](docs/modelo-de-dados.md), [base de dados](docs/mongodb-atlas.md) e [utilização de IA](docs/uso-de-ia.md).
 
 ## Estrutura
 
