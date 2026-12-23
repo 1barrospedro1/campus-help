@@ -78,8 +78,7 @@ Abre http://localhost:5173. Em desenvolvimento, o Vite reencaminha `/api` para a
 
 | Funcionalidade                                                                    | Estado    |
 | --------------------------------------------------------------------------------- | --------- |
-| Ecrãs de registo, login e confirmação de email (#19)                              | Feito     |
-| Contas na API: registo, confirmação e login (#9, #10, #11)                        | Por fazer |
+| Contas com email do IPVC: registo, confirmação e login (#9, #10, #11, #19)        | Feito     |
 | Feed com filtros por curso, UC, tema e estado                                     | Feito     |
 | Criar, editar e apagar pedidos; sugerir temas                                     | Feito     |
 | Oferecer ajuda, aceitar, reabrir, resolver e avaliar                              | Feito     |
