@@ -11,9 +11,10 @@ import { apiRouter } from './routes.js'
 // sem abrir uma porta (issue #31).
 export const app = express()
 
-// No Render há um proxy à frente da API: sem isto, o limite de pedidos veria sempre o IP
-// do proxy em vez do IP de quem faz o pedido.
-if (isProduction) app.set('trust proxy', 1)
+// No Render há três proxies à frente da API (Cloudflare e dois da rede interna do Render). Com um
+// número menor, o limite de pedidos conta o IP de um proxy e bloqueia toda a gente ao mesmo tempo;
+// com um maior, dava para fugir ao limite com um X-Forwarded-For falso. Como medir: docs/deploy.md.
+if (isProduction) app.set('trust proxy', 3)
 
 app.disable('x-powered-by')
 app.use(helmet())

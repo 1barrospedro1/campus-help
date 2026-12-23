@@ -2,12 +2,12 @@
 
 Como a aplicação está publicada (issue #29) e como repetir a configuração.
 
-| Parte           | Serviço                           | Configuração                             | URL           |
-| --------------- | --------------------------------- | ---------------------------------------- | ------------- |
-| Frontend        | Vercel (plano Hobby)              | `client/vercel.json`                     | _a preencher_ |
-| API e Socket.IO | Render (plano Free), Frankfurt    | `render.yaml`                            | _a preencher_ |
-| Base de dados   | MongoDB Atlas, `campus-help-prod` | [`mongodb-atlas.md`](mongodb-atlas.md)   |               |
-| Emails          | Brevo                             | variáveis `BREVO_API_KEY` e `EMAIL_FROM` |               |
+| Parte           | Serviço                           | Configuração                             | URL                                    |
+| --------------- | --------------------------------- | ---------------------------------------- | -------------------------------------- |
+| Frontend        | Vercel (plano Hobby)              | `client/vercel.json`                     | _a preencher_                          |
+| API e Socket.IO | Render (plano Free), Frankfurt    | `render.yaml`                            | <https://campus-help-api.onrender.com> |
+| Base de dados   | MongoDB Atlas, `campus-help-prod` | [`mongodb-atlas.md`](mongodb-atlas.md)   |                                        |
+| Emails          | Brevo                             | variáveis `BREVO_API_KEY` e `EMAIL_FROM` |                                        |
 
 Cada push para a `main` publica sozinho: a Vercel sempre, e o Render só quando muda algo que afeta a
 API (`buildFilter` no `render.yaml`).
@@ -103,6 +103,21 @@ O `DEMO_PASSWORD` é obrigatório em produção: a password de omissão está no
 3. Em dois browsers, com duas contas, trocar mensagens num pedido: chegam sem recarregar.
 4. Criar uma conta com um email `@ipvc.pt` verdadeiro: o email chega e o link confirma a conta. Ver
    também o spam.
+
+5. Confirmar que o limite de pedidos conta cada pessoa, e não os proxies do Render. O cabeçalho
+   `RateLimit-Policy` das rotas de autenticação traz em `pk` um código do IP que a API vê, e tem de
+   ser igual ao código do teu IP:
+
+   ```bash
+   API=https://campus-help-api.onrender.com
+   IP=$(curl -4 -s $API/cdn-cgi/trace | sed -n 's/^ip=//p')
+   node -p "Buffer.from(crypto.createHash('sha256').update('$IP').digest('hex').slice(0,12)).toString('base64')"
+   curl -4 -s -o /dev/null -D - -X POST -H 'Content-Type: application/json' -d '{}' \
+     $API/api/auth/register | grep -i ratelimit-policy
+   ```
+
+   Se forem diferentes, o Render mudou o número de proxies: acertar o `trust proxy` no
+   `server/src/app.ts`. A 23/12/2026 eram 3.
 
 ## Limitações do plano gratuito
 
