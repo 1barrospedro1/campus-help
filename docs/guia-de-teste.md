@@ -67,7 +67,7 @@ As contas são partilhadas: não escrevas dados pessoais nos pedidos nem no chat
 - Em **Perfil**, muda as UCs em que a pessoa pode ajudar: são elas que decidem quem recebe os alertas.
 - Repete um dos passos no telemóvel.
 
-**No fim, responde ao formulário:** _link a preencher_. São 3 minutos e é o que mais nos ajuda.
+**No fim, responde ao [formulário](https://docs.google.com/forms/d/e/1FAIpQLSdXbSeVKaEhtANGncg5ZPshw7ocL0v4yAaqmWl0t1JcTyhnZg/viewform).** São 3 minutos e é o que mais nos ajuda.
 
 ## O que está implementado
 

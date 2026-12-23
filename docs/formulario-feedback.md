@@ -1,6 +1,6 @@
 # Formulário de feedback
 
-Perguntas para o formulário dos colegas que testam a app na Fase 3 (#35). O percurso está no [guia de teste](guia-de-teste.md). As respostas são anónimas: não pedir nome nem email.
+Perguntas do [formulário](https://docs.google.com/forms/d/e/1FAIpQLSdXbSeVKaEhtANGncg5ZPshw7ocL0v4yAaqmWl0t1JcTyhnZg/viewform) dos colegas que testam a app na Fase 3 (#35). O percurso está no [guia de teste](guia-de-teste.md). As respostas são anónimas: não pedir nome nem email.
 
 **Texto de abertura:** "Obrigado por testares o Campus Help! São 3 minutos e as respostas são anónimas. Estamos a avaliar a app, não a ti: se algo correu mal, é isso que queremos saber."
 
@@ -12,7 +12,7 @@ Perguntas para o formulário dos colegas que testam a app na Fase 3 (#35). O per
 
 ## Sobre a app
 
-Escala de 1 (discordo totalmente) a 5 (concordo totalmente):
+Numa só grelha, com escala de 1 (discordo totalmente) a 5 (concordo totalmente):
 
 4. Percebi logo para que serve a app.
 5. Foi fácil pedir ajuda.
