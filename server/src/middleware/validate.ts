@@ -4,18 +4,19 @@ import { z, ZodError, type ZodType } from 'zod'
 // Mensagens de validação do zod em português.
 z.config(z.locales.pt())
 
-type Schemas = { body?: ZodType; params?: ZodType; query?: ZodType }
+export type Schemas = { body?: ZodType; params?: ZodType; query?: ZodType }
 
 /**
  * Valida (e converte) o corpo, os parâmetros e a query com schemas zod.
  * Junta os erros das três partes num só ZodError (caminhos `body.title`, `params.id`...),
  * que o tratador de erros transforma em 400 VALIDATION_ERROR.
  * Se passar, os valores convertidos substituem os originais (ex.: números, valores por defeito).
+ * Os schemas ficam em `.schemas`, para a documentação da API se gerar a partir deles (#17).
  *
  *   router.post('/requests', validate({ body: createRequestSchema }), createRequest)
  */
-export function validate(schemas: Schemas): RequestHandler {
-  return (req, _res, next) => {
+export function validate(schemas: Schemas): RequestHandler & { schemas: Schemas } {
+  const handler: RequestHandler = (req, _res, next) => {
     const issues: ZodError['issues'] = []
     const values: Partial<Record<keyof Schemas, unknown>> = {}
 
@@ -39,4 +40,5 @@ export function validate(schemas: Schemas): RequestHandler {
     }
     next()
   }
+  return Object.assign(handler, { schemas })
 }

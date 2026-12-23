@@ -1,7 +1,7 @@
 # Convenções da API
 
 Como está organizado o servidor (`server/src`) e as regras comuns a todas as rotas (issue #8).
-Os endpoints em si ficam documentados no Swagger (#17).
+Os endpoints estão documentados no **Swagger UI**, em `/api/docs` (ver [Documentação](#documentação)).
 
 ## Estrutura
 
@@ -13,6 +13,7 @@ server/src/
 ├── config/
 │   ├── env.ts            variáveis de ambiente, lidas do .env e validadas
 │   └── db.ts             ligação ao MongoDB
+├── docs/                 documentação OpenAPI e Swagger UI (#17)
 ├── lib/
 │   └── http-error.ts     HttpError para lançar erros com código HTTP
 ├── middleware/
@@ -100,8 +101,7 @@ convertidos (ex.: `?page=2` passa a número) e com os valores por defeito.
 
 ## Segurança
 
-- **helmet**: cabeçalhos de segurança HTTP. Ao montar o Swagger UI (#17) pode ser preciso
-  ajustar a Content-Security-Policy nessa rota.
+- **helmet**: cabeçalhos de segurança HTTP. O Swagger UI funciona com a Content-Security-Policy normal.
 - **CORS**: só aceita as origens em `CLIENT_URL` (várias separadas por vírgulas).
 - **Limite de pedidos**, por IP e em 15 minutos: `authLimiter` no registo e no reenvio do email (100,
   porque uma turma pode partilhar o mesmo IP); `loginLimiter` no login (20, e só contam as tentativas
@@ -149,6 +149,26 @@ convertidos (ex.: `?page=2` passa a número) e com os valores por defeito.
 | `disconnected`   | 503  | configurada mas sem ligação; o Render deve tentar de novo |
 | `connecting`     | 503  | a ligar                                                   |
 
+## Documentação
+
+- **Swagger UI**: <https://campus-help-api.onrender.com/api/docs/>, ou <http://localhost:3000/api/docs/> no
+  computador.
+- **Especificação OpenAPI 3.1**: `/api/openapi.json`. Pode importar-se no Postman.
+
+Para experimentar as rotas com cadeado, usa `POST /auth/login`, copia o `token` e cola-o em **Authorize**.
+Os pedidos são a sério: no endereço do Render mexem nos dados de produção.
+
+A especificação gera-se a partir do código, em `server/src/docs/`:
+
+| O quê                                                      | De onde vem                          |
+| ---------------------------------------------------------- | ------------------------------------ |
+| caminhos, parâmetros, corpos, cadeados e limite de pedidos | das próprias rotas e dos schemas zod |
+| resumos, exemplos e erros de cada rota                     | `operations.ts`                      |
+| formato das respostas                                      | `responses.ts`                       |
+
+Ao acrescentar uma rota, descreve-a em `operations.ts` e verifica a resposta em `openapi.test.ts`. Os testes
+falham se faltar uma descrição ou se uma resposta não tiver o formato documentado.
+
 ## Testes
 
 `npm test`, na raiz, corre os testes da API (Vitest e Supertest), em `server/tests/`. Durante o
@@ -156,6 +176,7 @@ desenvolvimento, `npm run test:watch -w server` repete-os a cada alteração.
 
 - `autenticacao.test.ts`: registo, login, confirmação do email e rotas protegidas.
 - `pedidos.test.ts`: do pedido ao arquivo, permissões, estados, reabrir e ações ao mesmo tempo.
+- `openapi.test.ts`: a documentação bate certo com as rotas e com as respostas da API.
 
 Usam um MongoDB temporário (`mongodb-memory-server`). **Da primeira vez descarrega o MongoDB**, que em
 Windows são cerca de 900 MB e pode demorar uns minutos; depois os testes demoram cerca de 10 segundos.
