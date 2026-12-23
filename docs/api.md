@@ -106,8 +106,8 @@ convertidos (ex.: `?page=2` passa a número) e com os valores por defeito.
 - **Limite de pedidos**: `authLimiter` no registo e no reenvio do email; `loginLimiter` no login, que
   só conta as tentativas falhadas.
 - **Corpo JSON** limitado a 100 KB.
-- Em produção, `trust proxy` está ligado, para o limite de pedidos ver o IP real atrás do proxy
-  do Render.
+- Em produção, `trust proxy` está a 3, os proxies que o Render tem à frente da API, para o limite de
+  pedidos ver o IP real de cada pessoa. Como confirmar o número: [`deploy.md`](deploy.md).
 
 ## Autenticação
 
