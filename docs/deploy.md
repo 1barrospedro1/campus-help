@@ -4,7 +4,7 @@ Como a aplicação está publicada (issue #29) e como repetir a configuração.
 
 | Parte           | Serviço                           | Configuração                             | URL                                    |
 | --------------- | --------------------------------- | ---------------------------------------- | -------------------------------------- |
-| Frontend        | Vercel (plano Hobby)              | `client/vercel.json`                     | _a preencher_                          |
+| Frontend        | Vercel (plano Hobby)              | `client/vercel.json`                     | <https://campus-help-kappa.vercel.app> |
 | API e Socket.IO | Render (plano Free), Frankfurt    | `render.yaml`                            | <https://campus-help-api.onrender.com> |
 | Base de dados   | MongoDB Atlas, `campus-help-prod` | [`mongodb-atlas.md`](mongodb-atlas.md)   |                                        |
 | Emails          | Brevo                             | variáveis `BREVO_API_KEY` e `EMAIL_FROM` |                                        |

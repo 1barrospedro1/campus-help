@@ -4,6 +4,8 @@
 
 Projeto de Sistemas de Informação em Rede (SIR) · 2026/27 · André Bacelo, Manuel Ferreira, Pedro Barros
 
+**Aplicação:** <https://campus-help-kappa.vercel.app> (o primeiro acesso pode demorar cerca de um minuto)
+
 ## O problema
 
 A ajuda entre estudantes está dispersa (grupos de WhatsApp, contactos pessoais, explicações pagas), quem chega ao IPVC tem menos rede, e as mesmas dúvidas são respondidas todos os anos em conversas privadas que se perdem.
