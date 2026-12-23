@@ -137,10 +137,11 @@ O trabalho está planeado nos **issues** e no **GitHub Project**, agrupado por m
 3. **Fazer commits pequenos**, com a mensagem em português: a área, o que muda e o issue. Exemplo:
    `Arquivo: filtro por tema (#27)`.
 4. **Verificar antes do push:** `npm run lint`, `npm run typecheck`, `npm run format:check` e
-   `npm run build`. O `npm run format` corrige a formatação.
+   `npm run build`. O `npm run format` corrige a formatação. O GitHub corre os mesmos comandos em cada PR
+   (o **CI**, em `.github/workflows/ci.yml`).
 5. **Abrir um Pull Request** para a `main`, preencher o modelo e pedir revisão. `Closes #N` fecha o issue
    quando o PR entra; `Refs #N` deixa-o aberto.
-6. **Integrar** com _Create a merge commit_, depois de pelo menos uma aprovação. Quem integra é o autor
+6. **Integrar** com _Create a merge commit_, depois de pelo menos uma aprovação e com o CI a verde. Quem integra é o autor
    do PR, salvo se combinarem outra coisa.
 
 ### Regras
