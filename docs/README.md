@@ -12,3 +12,4 @@ Documentação do projeto, organizada à medida que os issues avançam.
 | `uso-de-ia.md`: registo da utilização de IA              | #34   |
 | `utilizadores/`: evidências do contacto com utilizadores | #32   |
 | `guia-de-teste.md`: guia de teste para a Fase 3          | #35   |
+| `formulario-feedback.md`: perguntas para os avaliadores  | #35   |
