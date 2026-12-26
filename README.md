@@ -27,6 +27,8 @@ Uma aplicação web onde os estudantes **pedem** e **oferecem** ajuda por curso,
 - Chat em tempo real e alertas de novos pedidos
 - Arquivo pesquisável de dúvidas resolvidas
 
+O âmbito não mudou depois do pitch: ver o [feedback da Fase 1](docs/feedback-fase1.md).
+
 ### Hipóteses a validar com utilizadores
 
 - Sessões de estudo em grupo
