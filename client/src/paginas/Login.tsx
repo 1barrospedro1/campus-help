@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAutenticacao } from '../autenticacao/contexto.ts'
+import AvisoServidor from '../componentes/AvisoServidor.tsx'
 import Campo from '../componentes/Campo.tsx'
 import { errosDoFormulario, SEM_ERROS } from '../erros.ts'
 import comum from '../estilos/comum.module.css'
+import styles from './Login.module.css'
 
 function Login() {
   const { utilizador, entrar } = useAutenticacao()
@@ -30,11 +32,15 @@ function Login() {
   }
 
   return (
-    <main className={comum.estreita}>
+    <main className={styles.pagina}>
       <title>Entrar · Campus Help</title>
-      <form className={comum.cartao} onSubmit={(e) => void submeter(e)}>
-        <h1 className={comum.titulo}>Entrar no Campus Help</h1>
-        <p className={comum.nota}>A rede de entreajuda dos estudantes do IPVC.</p>
+      <header>
+        <h1 className={styles.marca}>Campus Help</h1>
+        <p className={styles.lema}>A rede de entreajuda dos estudantes do IPVC.</p>
+      </header>
+
+      <form className={`${comum.cartao} ${styles.formulario}`} onSubmit={(e) => void submeter(e)}>
+        <h2 className={comum.titulo}>Entrar</h2>
         {erros.geral && (
           <p className={comum.erro} role="alert">
             {erros.geral}
@@ -67,6 +73,7 @@ function Login() {
         <button type="submit" className={comum.botao} disabled={aEnviar}>
           {aEnviar ? 'A entrar…' : 'Entrar'}
         </button>
+        {aEnviar && <AvisoServidor />}
         <p className={comum.nota}>
           Ainda não tens conta?{' '}
           <Link to="/registo" state={estado}>
@@ -74,6 +81,21 @@ function Login() {
           </Link>
         </p>
       </form>
+
+      <ul className={styles.passos}>
+        <li>
+          <h2>Pede ajuda</h2>
+          <p className={comum.nota}>Publica a tua dúvida e escolhe quem te ajuda.</p>
+        </li>
+        <li>
+          <h2>Ajuda os outros</h2>
+          <p className={comum.nota}>Recebe alertas das UCs que dominas e responde no chat.</p>
+        </li>
+        <li>
+          <h2>Encontra respostas</h2>
+          <p className={comum.nota}>Pesquisa as dúvidas que outros estudantes já resolveram.</p>
+        </li>
+      </ul>
     </main>
   )
 }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAutenticacao } from '../autenticacao/contexto.ts'
+import AvisoServidor from '../componentes/AvisoServidor.tsx'
 import Campo from '../componentes/Campo.tsx'
 import { errosDoFormulario, SEM_ERROS, type ErrosFormulario } from '../erros.ts'
 import comum from '../estilos/comum.module.css'
@@ -126,6 +127,7 @@ function Registo() {
         <button type="submit" className={comum.botao} disabled={aEnviar}>
           {aEnviar ? 'A criar a conta…' : 'Criar conta'}
         </button>
+        {aEnviar && <AvisoServidor />}
         <p className={comum.nota}>
           Já tens conta?{' '}
           <Link to="/login" state={estado}>

@@ -5,12 +5,16 @@
 :root {
   --cor-escura: #1e2a3a;
   --cor-destaque: #e8772e;
-  --cor-destaque-hover: #d0661f;
+  --cor-destaque-hover: #f08a45;
   --cor-fundo: #f7f4ee;
   --cor-superficie: #ffffff;
   --cor-texto: #1e2a3a;
   --cor-texto-suave: #5b6573;
   --cor-borda: #e2ddd3;
+  /* Mais escura que a dos cartões: a margem de um campo tem de se ver bem (contraste de 3:1). */
+  --cor-borda-campo: #8f8778;
+  /* Contorno de quem navega com o teclado. Na barra escura passa a laranja (Layout.module.css). */
+  --cor-foco: var(--cor-escura);
   --cor-erro: #b3261e;
 
   --raio: 8px;
@@ -43,6 +47,6 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--cor-destaque);
+  outline: 3px solid var(--cor-foco);
   outline-offset: 2px;
 }
