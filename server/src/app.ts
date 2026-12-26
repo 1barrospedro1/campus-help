@@ -2,6 +2,7 @@ import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
 import { env, isProduction } from './config/env.js'
+import { docsRouter } from './docs/docs.routes.js'
 import { errorHandler } from './middleware/error-handler.js'
 import { notFound } from './middleware/not-found.js'
 import './models.js'
@@ -21,6 +22,7 @@ app.use(helmet())
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }))
 app.use(express.json({ limit: '100kb' }))
 
+app.use('/api', docsRouter)
 app.use('/api', apiRouter)
 app.use('/api', notFound)
 

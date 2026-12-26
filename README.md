@@ -78,17 +78,18 @@ Abre http://localhost:5173. Em desenvolvimento, o Vite reencaminha `/api` para a
 
 ## Estado das funcionalidades
 
-| Funcionalidade                                                                    | Estado    |
-| --------------------------------------------------------------------------------- | --------- |
-| Contas com email do IPVC: registo, confirmação e login (#9, #10, #11, #19)        | Feito     |
-| Feed com filtros por curso, UC, tema e estado                                     | Feito     |
-| Criar, editar e apagar pedidos; sugerir temas                                     | Feito     |
-| Oferecer ajuda, aceitar, reabrir, resolver e avaliar                              | Feito     |
-| Chat em tempo real entre quem pede e quem ajuda                                   | Feito     |
-| Alertas em tempo real (pedido numa UC que se domina, ofertas, mudanças no pedido) | Feito     |
-| Arquivo pesquisável, com sugestões ao escrever um pedido novo                     | Feito     |
-| Perfil com competências, os meus pedidos e as minhas ajudas                       | Feito     |
-| Testes automáticos (#31)                                                          | Por fazer |
+| Funcionalidade                                                                    | Estado |
+| --------------------------------------------------------------------------------- | ------ |
+| Contas com email do IPVC: registo, confirmação e login (#9, #10, #11, #19)        | Feito  |
+| Feed com filtros por curso, UC, tema e estado                                     | Feito  |
+| Criar, editar e apagar pedidos; sugerir temas                                     | Feito  |
+| Oferecer ajuda, aceitar, reabrir, resolver e avaliar                              | Feito  |
+| Chat em tempo real entre quem pede e quem ajuda                                   | Feito  |
+| Alertas em tempo real (pedido numa UC que se domina, ofertas, mudanças no pedido) | Feito  |
+| Arquivo pesquisável, com sugestões ao escrever um pedido novo                     | Feito  |
+| Perfil com competências, os meus pedidos e as minhas ajudas                       | Feito  |
+| Documentação da API em Swagger, em `/api/docs` (#17)                              | Feito  |
+| Testes automáticos da API (#31)                                                   | Feito  |
 
 ## Arquitetura
 
