@@ -148,3 +148,17 @@ convertidos (ex.: `?page=2` passa a número) e com os valores por defeito.
 | `not_configured` | 200  | sem `MONGODB_URI` (desenvolvimento só com o frontend)     |
 | `disconnected`   | 503  | configurada mas sem ligação; o Render deve tentar de novo |
 | `connecting`     | 503  | a ligar                                                   |
+
+## Testes
+
+`npm test`, na raiz, corre os testes da API (Vitest e Supertest), em `server/tests/`. Durante o
+desenvolvimento, `npm run test:watch -w server` repete-os a cada alteração.
+
+- `autenticacao.test.ts`: registo, login, confirmação do email e rotas protegidas.
+- `pedidos.test.ts`: do pedido ao arquivo, permissões, estados, reabrir e ações ao mesmo tempo.
+
+Usam um MongoDB temporário (`mongodb-memory-server`). **Da primeira vez descarrega o MongoDB**, que em
+Windows são cerca de 900 MB e pode demorar uns minutos; depois os testes demoram cerca de 10 segundos.
+
+Os testes nunca usam o `server/.env`: não tocam no Atlas nem enviam emails (ver `vitest.config.ts`).
+O Socket.IO e o frontend ainda não têm testes automáticos.
